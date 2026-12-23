@@ -130,6 +130,22 @@
               <div class="text-base font-bold">🏠 Quotidien</div>
               <div class="text-[11px] text-slate-400">Objets, métiers, vie</div>
             </button>
+            <button data-theme="gastro" class="theme-btn p-3 rounded-xl border text-left transition">
+              <div class="text-base font-bold">🍽️ Gastronomie &amp; Apéro</div>
+              <div class="text-[11px] text-slate-400">Plats, fromages, cocktails</div>
+            </button>
+            <button data-theme="animaux" class="theme-btn p-3 rounded-xl border text-left transition">
+              <div class="text-base font-bold">🐾 Animaux &amp; Nature</div>
+              <div class="text-[11px] text-slate-400">Faune, flore, paysages</div>
+            </button>
+            <button data-theme="jeux" class="theme-btn p-3 rounded-xl border text-left transition">
+              <div class="text-base font-bold">🕹️ Jeux &amp; Jouets</div>
+              <div class="text-[11px] text-slate-400">Plateau, consoles, enfance</div>
+            </button>
+            <button data-theme="voyages" class="theme-btn p-3 rounded-xl border text-left transition">
+              <div class="text-base font-bold">✈️ Voyages &amp; Lieux</div>
+              <div class="text-[11px] text-slate-400">Pays, monuments, escapades</div>
+            </button>
           </div>
         </div>
 
@@ -455,6 +471,26 @@
         label: 'Quotidien',
         emoji: '🏠',
         teamNames: ['Les Zinzins', 'Les Bricoleurs', 'Les Gourmands', 'Les Flâneurs', 'Les Baroudeurs']
+      },
+      gastro: {
+        label: 'Gastronomie & Apéro',
+        emoji: '🍽️',
+        teamNames: ['Les Fins Gourmets', 'Les Rois du Ricard', 'Les Planches Mixtes', 'Les Pâtissiers', 'Les Sommeliers']
+      },
+      animaux: {
+        label: 'Animaux & Nature',
+        emoji: '🐾',
+        teamNames: ['Les Gardiens du Zoo', 'Les Aventuriers', 'Les Lynx', 'Les Meutes', 'Les Naturalistes']
+      },
+      jeux: {
+        label: 'Jeux & Jouets',
+        emoji: '🕹️',
+        teamNames: ['Les Joueurs du Dimanche', 'Les Meeples', 'Les Speedrunners', 'Les Dés Pipés', 'Les Rétrogamers']
+      },
+      voyages: {
+        label: 'Voyages & Lieux',
+        emoji: '✈️',
+        teamNames: ['Les Globe-Trotters', 'Les Routards', 'Les Cartographes', 'Les Passeports', 'Les Nomades']
       }
     };
 
@@ -506,6 +542,40 @@
         'Chien','Chat','Lapin','Hamster','Poisson rouge','Tortue','Perruche','Poule','Cheval','Mouton',
         'Marteau','Tournevis','Perceuse','Échelle','Pinceau','Tondeuse','Arrosoir','Pelle','Râteau','Brouette',
         'Chaussette','Écharpe','Bonnet','Gants','Bottes','Maillot de bain','Pyjama','Cravate','Ceinture','Casquette'
+      ],
+      gastro: [
+        'Raclette','Fondue','Tartiflette','Cassoulet','Pot-au-feu','Blanquette de veau','Bœuf bourguignon','Quiche lorraine','Gratin dauphinois','Ratatouille',
+        'Croissant','Pain au chocolat','Brioche','Macaron','Éclair au chocolat','Tarte tatin','Crème brûlée','Mousse au chocolat','Cannelé','Profiterole',
+        'Camembert','Roquefort','Comté',' Brie','Chèvre chaud','Saucisson','Jambon cru','Paté en croûte','Rillettes','Foie gras',
+        'Mojito','Spritz','Piña colada','Sangria','Ti-punch','Kir royal','Caïpirinha',' Margarita','Gin tonic','Cidre brut',
+        'Tapas','Guacamole','Houmous','Tzatziki','Cacahuètes','Chips','Olives','Pistaches','Bretzel','Nachos',
+        'Sushi','Burger','Tacos','Paella',' Couscous',' Ramen','Pizza margherita','Lasagnes','Carbonara','Tiramisu',
+        'Huîtres','Crevettes','Moules frites','Plateau de fruits de mer','Saumon fumé','Caviar','Thon rouge','Aïoli','Bouillabaisse','Crêpe Suzette',
+        'Chantilly','Caramel beurre salé','Praline','Nougat','Calisson','Madeleine','Financier','Paris-Brest',' Mille-feuille','Île flottante'
+      ],
+      animaux: [
+        'Lion','Tigre','Éléphant','Girafe','Zèbre','Hippopotame','Rhinocéros','Guépard','Panthère noire','Gorille',
+        'Chimpanzé','Orang-outan','Koala','Kangourou','Panda roux','Loutre','Castor','Hérisson','Taupe','Blireau',
+        'Aigle royal','Faucon','Hibou','Chouette','Flamant rose','Pélican','Toucan','Paon','Manchot','Pingouin',
+        'Requin blanc','Raie manta','Méduse','Hippocampe','Pieuvre','Crabe','Homard','Étoile de mer','Tortue marine','Dauphin',
+        'Caméléon','Iguane','Gecko','Crocodile','Alligator','Serpent à sonnette','Grenouille','Crapaud','Salamandre','Axolotl',
+        'Papillon','Coccinelle','Abeille','Bourdon','Libellule','Fourmi','Mante religieuse','Escargot','Araignée','Scorpion',
+        'Forêt tropicale','Savane','Désert','Banquise','Fjord','Canyon','Cascade','Geyser','Récif corallien','Prairie fleurie'
+      ],
+      jeux: [
+        'Monopoly','Uno','Puissance 4','Bataille navale','Scrabble','Cluedo','Trivial Pursuit','Risk','Catan','Dixit',
+        'Loups-Garous','Time’s Up','Dobble','Jungle Speed','Taboo','Pictionary','Échecs','Dames','Dominos','Mikado',
+        'Game Boy','Nintendo 64','PlayStation','Xbox','Nintendo Switch','Super Nintendo','Dreamcast','Tamagotchi','GameCube','Wii',
+        'Lego','Playmobil','Barbie','Toupie Beyblade','Yo-yo','Rubik’s Cube','Slinky','Pâte à modeler','Kapla','Petits chevaux',
+        'Mario Kart','Smash Bros','Animal Crossing','Splatoon','Donkey Kong','Kirby','Rayman','Crash Bandicoot','Spyro','Tomb Raider',
+        'Billard','Baby-foot','Fléchettes','Flipper','Air hockey','Bowling','Marelle','Colin-maillard','Cache-cache','1-2-3 soleil'
+      ],
+      voyages: [
+        'New York','Tokyo','Londres','Rome','Barcelone','Lisbonne','Amsterdam','Berlin','Venise','Reykjavik',
+        'Marrakech','Le Caire','Rio de Janeiro','Buenos Aires','Sydney','Montréal','Bangkok','Séoul','Dubrovnik','Athènes',
+        'Statue du Christ Rédempteur','Big Ben','Acropole','Sagrada Família','Stonehenge','Tour de Pise','Angkor Wat','Chichen Itza','Mont Fuji','Grand Canyon',
+        'Avion','Train à grande vitesse','Croisière','Ferry','Camping-car','Van aménagé','Tuk-tuk','Téléphérique','Montgolfière','Road trip',
+        'Passeport','Valise cabine','Jet lag','Auberge de jeunesse','Bivouac','Carte routière','Douane','Souvenir','Plage paradisiaque','Île déserte'
       ]
     };
 
