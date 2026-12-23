@@ -1,8 +1,12 @@
-const CACHE_NAME = 'rembobine-v1';
+const CACHE_NAME = 'rembobine-v2';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './manifest.webmanifest'
+  './manifest.webmanifest',
+  './icon.svg',
+  './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png'
 ];
 
 // Installation : mise en cache des fichiers essentiels
