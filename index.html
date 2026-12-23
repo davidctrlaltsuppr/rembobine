@@ -516,7 +516,7 @@
         label: 'Manche 1 / 3 • Description libre',
         short: 'M1',
         rule: 'Parle librement sans dire le mot ni sa racine.',
-        allowSkip: false,
+        maxSkips: 1,
         color: '#00B3AD' // turquoise
       },
       {
@@ -525,7 +525,7 @@
         label: 'Manche 2 / 3 • Un seul mot',
         short: 'M2',
         rule: 'Un seul mot autorisé, sans mime ni indice.',
-        allowSkip: true,
+        maxSkips: 2,
         color: '#7B3FA0' // violet
       },
       {
@@ -534,7 +534,7 @@
         label: 'Manche 3 / 3 • Mime',
         short: 'M3',
         rule: 'Silence total : fais deviner uniquement avec des gestes.',
-        allowSkip: true,
+        maxSkips: 2,
         color: '#FF3E9A' // rose
       }
     ];
@@ -558,8 +558,11 @@
       timerInterval: null,
       countdownTimeout: null,
       turnFoundCount: 0,
+      turnSkipCount: 0,
       history: [],
       lastShownCard: null,
+      arbitratedLastCard: false,
+      rotateLastCardOnNextTeam: false,
       pendingRoundEnd: null
     };
 
@@ -794,13 +797,8 @@
       $('round-intro-rule').textContent = round.rule;
 
       const skipEl = $('round-intro-skip');
-      if (round.allowSkip) {
-        skipEl.textContent = '✓ Passer autorisé';
-        skipEl.className = 'px-2.5 py-0.5 rounded-full font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
-      } else {
-        skipEl.textContent = '✗ Passer interdit';
-        skipEl.className = 'px-2.5 py-0.5 rounded-full font-extrabold bg-rose-500/20 text-rose-300 border border-rose-400/40';
-      }
+      skipEl.textContent = `✓ ${round.maxSkips} max / tour`;
+      skipEl.className = 'px-2.5 py-0.5 rounded-full font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/40';
 
       $('round-intro-starter').textContent = starter.name;
       $('round-intro-time').textContent = starter.bonus
@@ -809,7 +807,6 @@
       showScreen('screen-round-intro');
     }
 
-    // Directement au compte à rebours 3, 2, 1 sans passer par #screen-ready
     $('btn-round-intro-go').addEventListener('click', startCountdown);
 
     function prepareReadyScreen() {
@@ -869,7 +866,10 @@
       stopTimers();
       try { getAudio(); } catch (e) {}
       state.turnFoundCount = 0;
+      state.turnSkipCount = 0;
       state.history = [];
+      state.arbitratedLastCard = false;
+      state.rotateLastCardOnNextTeam = false;
       state.turnDuration = state.timerRemaining;
       state.teams[state.activeTeamIndex].bonus = 0;
       $('btn-next-team').disabled = false;
@@ -922,11 +922,14 @@
     function updatePlayUI() {
       const team = state.teams[state.activeTeamIndex];
       const round = ROUNDS[state.roundIndex];
+      const skipsLeft = Math.max(0, round.maxSkips - state.turnSkipCount);
+
       $('play-team-name').textContent = team.name;
       $('play-team-dot').style.background = team.color.bg;
       $('play-round-short').textContent = `Manche ${state.roundIndex + 1}`;
       $('play-deck-count').textContent = `${state.deck.length} rest.`;
-      $('btn-skip').disabled = !round.allowSkip || state.deck.length <= 1;
+      $('btn-skip').textContent = `✗ PASSER (${skipsLeft})`;
+      $('btn-skip').disabled = skipsLeft === 0 || state.deck.length <= 1;
       $('btn-undo').disabled = state.history.length === 0;
 
       renderTimer(state.timerRemaining);
@@ -956,9 +959,11 @@
     });
 
     $('btn-skip').addEventListener('click', () => {
-      if (state.deck.length <= 1) return;
+      const round = ROUNDS[state.roundIndex];
+      if (state.turnSkipCount >= round.maxSkips || state.deck.length <= 1) return;
       const card = state.deck.shift();
       state.deck.push(card);
+      state.turnSkipCount += 1;
       state.history.push({ type: 'skip', card });
       beep(440, 0.06);
       updatePlayUI();
@@ -974,6 +979,7 @@
       } else if (last.type === 'skip') {
         state.deck.pop();
         state.deck.unshift(last.card);
+        state.turnSkipCount = Math.max(0, state.turnSkipCount - 1);
       }
       updatePlayUI();
     });
@@ -981,11 +987,13 @@
     function endTurn(timeUp) {
       $('turn-end-summary').textContent = `+${state.turnFoundCount} carte${state.turnFoundCount > 1 ? 's' : ''} trouvée${state.turnFoundCount > 1 ? 's' : ''} ce tour`;
       if (timeUp && state.deck.length > 0 && state.lastShownCard) {
+        state.rotateLastCardOnNextTeam = state.deck.length > 1;
         $('last-second-box').classList.remove('hidden');
         $('last-second-word').textContent = state.lastShownCard.text;
         $('btn-validate-last').disabled = false;
         $('btn-validate-last').textContent = "Il l'a dit juste avant le bip ! (+1)";
       } else {
+        state.rotateLastCardOnNextTeam = false;
         $('last-second-box').classList.add('hidden');
       }
       renderScoreList($('turn-end-scores'));
@@ -993,8 +1001,10 @@
     }
 
     $('btn-validate-last').addEventListener('click', () => {
-      if (state.deck.length === 0) return;
+      if (state.deck.length === 0 || state.arbitratedLastCard) return;
       state.deck.shift();
+      state.arbitratedLastCard = true;
+      state.rotateLastCardOnNextTeam = false;
       state.teams[state.activeTeamIndex].score += 1;
       state.turnFoundCount += 1;
       $('btn-validate-last').disabled = true;
@@ -1015,6 +1025,10 @@
     });
 
     function passToNextTeam() {
+      if (state.rotateLastCardOnNextTeam && state.deck.length > 1) {
+        state.deck.push(state.deck.shift());
+      }
+      state.rotateLastCardOnNextTeam = false;
       state.activeTeamIndex = (state.activeTeamIndex + 1) % state.teams.length;
       state.timerRemaining = config.turnTime + state.teams[state.activeTeamIndex].bonus;
     }
