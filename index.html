@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+	<link rel="manifest" href="./manifest.webmanifest" />
+	<meta name="theme-color" content="#0f172a" />
+	<meta name="mobile-web-app-capable" content="yes" />
+	<meta name="apple-mobile-web-app-capable" content="yes" />
+	<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+	<meta name="apple-mobile-web-app-title" content="Time's Up!" />
+    <title>Time's Up! - Édition Soirée</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-fast': 'pulse 0.6s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'pop-in': 'popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                    },
+                    keyframes: {
+                        popIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.92) translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #09090b;
+            color: #f4f4f5;
+            font-family: 'Inter', sans-serif;
+            overscroll-behavior: none;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        /* Custom scrollbar for desktop aesthetics */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #18181b; }
+        ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 3px; }
+        
+        /* Swipe card transitions */
+        .word-card {
+            touch-action: pan-y;
+            transition: transform 0.15s ease-out, opacity 0.15s ease-out, background-color 0.2s;
+            will-change: transform;
+        }
+        .word-card.swiping {
+            transition: none;
+        }
+        .blur-word {
+            filter: blur(18px);
+            opacity: 0.4;
+        }
+        /* Hide number input arrows */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between bg-zinc-950 text-zinc-100 overflow-x-hidden">
+
+    <!-- Container principal mobile-first -->
+    <div id="app" class="w-full max-w-md min-h-screen flex flex-col relative bg-zinc-950 shadow-2xl border-x border-zinc-900">
+        
+        <!-- Header discret -->
+        <header id="app-header" class="px-5 py-4 flex items-center justify-between border-b border-zinc-900/80 bg-zinc-950/90 backdrop-blur sticky top-0 z-20">
+            <div class="flex items-center gap-2.5">
+                <span class="w-3 h-3 rounded-full bg-amber-400 shadow-[0_0_12px_rgba(251,191,36,0.7)]"></span>
+                <h1 class="text-lg font-black tracking-tight uppercase">Time's Up<span class="text-amber-400">!</span></h1>
+            </div>
+            <div class="flex items-center gap-2">
+                <button id="btn-sound" onclick="toggleSound()" class="p-2 rounded-xl bg-zinc-900 text-zinc-400 hover:text-zinc-100 border border-zinc-800 transition" title="Son">
+                    <svg id="icon-sound-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                    <svg id="icon-sound-off" class="w-4 h-4 hidden text-rose-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path></svg>
+                </button>
+                <span id="header-round-badge" class="hidden text-xs font-bold px-2.5 py-1 rounded-full bg-zinc-900 border border-zinc-800 text-amber-400"></span>
+            </div>
+        </header>
+
+        <!-- Notification Toast -->
+        <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-zinc-800 border border-zinc-700 text-sm font-semibold text-white shadow-2xl pointer-events-none opacity-0 transition-opacity duration-200 whitespace-nowrap"></div>
+
+        <!-- ========================================================= -->
+        <!-- 1. ÉCRAN DE CONFIGURATION -->
+        <!-- ========================================================= -->
+        <main id="screen-setup" class="flex-1 flex flex-col p-5 gap-6 pb-28 overflow-y-auto">
+            
+            <!-- Nombre d'équipes -->
+            <section class="bg-zinc-900/70 p-4 rounded-2xl border border-zinc-800/80">
+                <div class="flex items-center justify-between mb-3">
+                    <label for="select-team-count" class="text-sm font-bold uppercase tracking-wider text-zinc-400">Équipes</label>
+                    <select id="select-team-count" onchange="renderTeamInputs()" class="bg-zinc-950 border border-zinc-700 text-white text-sm font-bold rounded-xl px-3 py-2 focus:outline-none focus:border-amber-400">
+                        <option value="2" selected>2 équipes</option>
+                        <option value="3">3 équipes</option>
+                        <option value="4">4 équipes</option>
+                        <option value="5">5 équipes</option>
+                        <option value="6">6 équipes</option>
+                    </select>
+                </div>
+                <div id="team-inputs-container" class="space-y-2.5">
+                    <!-- Généré dynamiquement en JS -->
+                </div>
+            </section>
+
+            <!-- Thèmes (2 max) -->
+            <section class="bg-zinc-900/70 p-4 rounded-2xl border border-zinc-800/80">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-sm font-bold uppercase tracking-wider text-zinc-400">Thèmes</span>
+                    <span id="theme-counter" class="text-xs font-bold px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300">0 / 2 max</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5" id="themes-grid">
+                    <!-- Boutons de thèmes générés en JS -->
+                </div>
+                <p id="theme-helper" class="text-xs text-zinc-500 mt-2.5">Sélectionnez 1 ou 2 thèmes (tirage équilibré 50/50 si 2).</p>
+            </section>
+
+            <!-- Contexte -->
+            <section class="bg-zinc-900/70 p-4 rounded-2xl border border-zinc-800/80">
+                <span class="block text-sm font-bold uppercase tracking-wider text-zinc-400 mb-3">Contexte</span>
+                <div class="grid grid-cols-2 gap-2" id="context-grid">
+                    <button type="button" onclick="selectContext('Famille')" data-ctx="Famille" class="ctx-btn p-3 rounded-xl border text-sm font-bold transition flex items-center justify-center gap-2">
+                        <span>👨‍👩‍👧‍👦</span> Famille
+                    </button>
+                    <button type="button" onclick="selectContext('Enfants')" data-ctx="Enfants" class="ctx-btn p-3 rounded-xl border text-sm font-bold transition flex items-center justify-center gap-2">
+                        <span>🧒</span> Enfants
+                    </button>
+                    <button type="button" onclick="selectContext('Ados')" data-ctx="Ados" class="ctx-btn p-3 rounded-xl border text-sm font-bold transition flex items-center justify-center gap-2">
+                        <span>🎧</span> Ados
+                    </button>
+                    <button type="button" onclick="selectContext('Adultes')" data-ctx="Adultes" class="ctx-btn p-3 rounded-xl border text-sm font-bold transition flex items-center justify-center gap-2">
+                        <span>🍸</span> Adultes
+                    </button>
+                </div>
+            </section>
+
+            <!-- Temps & Nombre de mots -->
+            <section class="bg-zinc-900/70 p-4 rounded-2xl border border-zinc-800/80 space-y-5">
+                <!-- Temps par tour -->
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-sm font-bold uppercase tracking-wider text-zinc-400">Temps par tour</span>
+                        <span id="time-display" class="text-base font-black text-amber-400">30 sec</span>
+                    </div>
+                    <input type="range" id="input-time" min="30" max="90" step="15" value="30" oninput="updateTimeDisplay(this.value)" class="w-full accent-amber-400 h-2 bg-zinc-800 rounded-lg cursor-pointer">
+                    <div class="flex justify-between text-[11px] font-semibold text-zinc-500 mt-1">
+                        <span>30s</span><span>45s</span><span>60s</span><span>75s</span><span>90s</span>
+                    </div>
+                </div>
+
+                <!-- Nombre de mots -->
+                <div class="pt-3 border-t border-zinc-800/80 flex items-center justify-between">
+                    <div>
+                        <span class="block text-sm font-bold uppercase tracking-wider text-zinc-400">Nombre de mots</span>
+                        <span class="text-xs text-zinc-500">Min. 15 — Max. <span id="max-words-label">100</span></span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="adjustWordCount(-5)" class="w-10 h-10 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-black text-lg active:scale-95 transition">-</button>
+                        <input type="number" id="input-words" value="40" min="15" max="100" onchange="clampWordCount()" class="w-16 h-10 text-center rounded-xl bg-zinc-950 border border-zinc-700 font-black text-lg text-white focus:outline-none focus:border-amber-400">
+                        <button type="button" onclick="adjustWordCount(5)" class="w-10 h-10 rounded-xl bg-zinc-800 hover:bg-zinc-700 font-black text-lg active:scale-95 transition">+</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bouton Lancer flottant en bas -->
+            <div class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md p-4 bg-gradient-to-t from-zinc-950 via-zinc-950 to-transparent z-30">
+                <button id="btn-start-game" onclick="startGame()" disabled class="w-full py-4 rounded-2xl font-black text-lg uppercase tracking-wide shadow-xl transition transform active:scale-98 disabled:opacity-40 disabled:cursor-not-allowed bg-amber-400 text-zinc-950 hover:bg-amber-300">
+                    Lancer la partie
+                </button>
+            </div>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- 2. ÉCRAN DE TRANSITION (Avant chaque tour) -->
+        <!-- ========================================================= -->
+        <main id="screen-transition" class="hidden flex-1 flex flex-col justify-between p-6 text-center">
+            <div class="mt-4">
+                <span id="trans-round-label" class="inline-block px-4 py-1.5 rounded-full bg-zinc-900 border border-zinc-800 text-amber-400 font-black text-xs uppercase tracking-widest mb-3">
+                    Manche 1 / 3
+                </span>
+                <h2 id="trans-round-title" class="text-2xl font-black text-white">Description libre</h2>
+                <p id="trans-round-rule" class="text-sm text-zinc-400 mt-1">Décris librement sans dire le mot ni passer.</p>
+            </div>
+
+            <div class="my-auto py-8 flex flex-col items-center">
+                <div id="trans-team-badge" class="px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-wider mb-3 text-zinc-950 shadow-lg">
+                    C'est au tour de
+                </div>
+                <h3 id="trans-team-name" class="text-4xl font-black tracking-tight break-words max-w-full px-2">Équipe</h3>
+
+                <div class="grid grid-cols-2 gap-3 w-full mt-8">
+                    <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-4">
+                        <span class="block text-xs font-bold uppercase text-zinc-500">Mots restants</span>
+                        <span id="trans-words-left" class="text-3xl font-black text-white mt-1 block">40</span>
+                    </div>
+                    <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-4">
+                        <span class="block text-xs font-bold uppercase text-zinc-500">Chrono</span>
+                        <span id="trans-time-available" class="text-3xl font-black text-amber-400 mt-1 block">30s</span>
+                        <span id="trans-carryover-badge" class="hidden text-[10px] font-bold text-emerald-400 uppercase tracking-wide mt-0.5 block">Reliquat conservé !</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pb-4 space-y-3">
+                <button onclick="startTurn()" class="w-full py-5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-black text-xl uppercase tracking-wide shadow-[0_0_25px_rgba(251,191,36,0.25)] active:scale-95 transition">
+                    C'est parti !
+                </button>
+                <p class="text-xs text-zinc-500">Passez le téléphone à un joueur de l'équipe active.</p>
+            </div>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- 3. ÉCRAN DE JEU ACTIF -->
+        <!-- ========================================================= -->
+        <main id="screen-play" class="hidden flex-1 flex flex-col justify-between p-4 pb-6 select-none">
+            
+            <!-- Barre supérieure : Équipe + Chrono + Mots restants -->
+            <div class="flex items-center justify-between gap-2 bg-zinc-900/90 p-3 rounded-2xl border border-zinc-800">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span id="play-team-dot" class="w-3.5 h-3.5 rounded-full shrink-0"></span>
+                    <div class="truncate">
+                        <p id="play-team-name" class="text-sm font-black truncate leading-tight">Équipe</p>
+                        <p class="text-[11px] font-semibold text-zinc-400"><span id="play-words-left">40</span> restants</p>
+                    </div>
+                </div>
+                <div id="play-timer-box" class="px-4 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800 font-black text-2xl tabular-nums text-white transition-colors">
+                    30
+                </div>
+            </div>
+
+            <!-- Zone Carte du mot (Swipeable) -->
+            <div class="flex-1 flex flex-col items-center justify-center relative my-4">
+                <!-- Actions secondaires au-dessus de la carte -->
+                <div class="w-full flex items-center justify-between mb-3 px-1">
+                    <button id="btn-undo" onclick="undoLastAction()" disabled class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-bold text-zinc-300 disabled:opacity-30 active:scale-95 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 015 5v2M3 10l4-4m-4 4l4 4"></path></svg>
+                        Annuler
+                    </button>
+                    <button id="btn-hide-word" onmousedown="hideWord(true)" onmouseup="hideWord(false)" onmouseleave="hideWord(false)" ontouchstart="hideWord(true)" ontouchend="hideWord(false)" onclick="toggleHideWordClick()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-xs font-bold text-zinc-300 active:scale-95 transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21"></path></svg>
+                        Cacher
+                    </button>
+                </div>
+
+                <!-- Carte principale -->
+                <div id="word-card" class="word-card w-full min-h-[260px] bg-zinc-900 border-2 border-zinc-700/80 rounded-3xl p-6 flex flex-col items-center justify-center text-center shadow-2xl relative overflow-hidden">
+                    <span id="card-theme-tag" class="absolute top-4 px-3 py-1 rounded-full bg-zinc-800/90 text-[11px] font-bold uppercase tracking-wider text-zinc-400">Thème</span>
+                    
+                    <div id="card-content" class="transition-all duration-150">
+                        <p id="word-text" class="text-4xl sm:text-5xl font-black text-white leading-tight break-words">MOT</p>
+                        <p id="word-hint" class="text-sm font-semibold text-zinc-400 mt-3 empty:hidden"></p>
+                    </div>
+
+                    <div id="card-swipe-hint" class="absolute bottom-4 flex items-center gap-4 text-[11px] font-bold text-zinc-600 uppercase tracking-wider">
+                        <span id="swipe-left-hint">← Passer</span>
+                        <span>•</span>
+                        <span class="text-emerald-500/70">Trouvé →</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mode "Gros Pouces" en bas -->
+            <div class="grid grid-cols-2 gap-3 pt-2">
+                <button id="btn-skip" onclick="handleSkip()" class="h-24 rounded-3xl bg-rose-600/20 border-2 border-rose-500/60 text-rose-400 font-black text-xl uppercase tracking-wide flex flex-col items-center justify-center active:scale-95 transition disabled:opacity-25 disabled:border-zinc-800 disabled:bg-zinc-900 disabled:text-zinc-600">
+                    <span>PASSER</span>
+                    <span id="skip-disabled-note" class="text-[10px] font-bold mt-1 opacity-80 hidden">Interdit M1</span>
+                </button>
+                <button id="btn-found" onclick="handleFound()" class="h-24 rounded-3xl bg-emerald-500 border-2 border-emerald-400 text-zinc-950 font-black text-xl uppercase tracking-wide shadow-[0_0_25px_rgba(16,185,129,0.25)] flex flex-col items-center justify-center active:scale-95 transition">
+                    <span>TROUVÉ</span>
+                    <span class="text-[11px] font-extrabold opacity-80 mt-0.5">+1 point</span>
+                </button>
+            </div>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- MODALE : FIN DE CHRONO (Arbitrage dernière seconde) -->
+        <!-- ========================================================= -->
+        <div id="modal-timeout" class="hidden fixed inset-0 z-50 bg-zinc-950/90 backdrop-blur-sm flex items-center justify-center p-5">
+            <div class="w-full max-w-sm bg-zinc-900 border-2 border-rose-500/60 rounded-3xl p-6 text-center shadow-2xl animate-pop-in">
+                <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-rose-500/20 text-rose-500 flex items-center justify-center text-3xl">⏱️</div>
+                <h2 class="text-2xl font-black text-white uppercase">Temps écoulé !</h2>
+                <p class="text-sm text-zinc-400 mt-1">Dernière carte en cours :</p>
+                <p id="timeout-word-text" class="text-2xl font-black text-amber-400 my-4 p-3 rounded-2xl bg-zinc-950 border border-zinc-800">MOT</p>
+                
+                <div class="space-y-3 mt-5">
+                    <button onclick="resolveTimeout(true)" class="w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-base uppercase active:scale-95 transition">
+                        Il l'a dit juste avant le bip ! (+1)
+                    </button>
+                    <button onclick="resolveTimeout(false)" class="w-full py-4 rounded-2xl bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-base active:scale-95 transition">
+                        Trop tard, on passe la main
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- 4. ÉCRAN SCORES ENTRE LES MANCHES -->
+        <!-- ========================================================= -->
+        <main id="screen-scores" class="hidden flex-1 flex flex-col justify-between p-6">
+            <div>
+                <div class="text-center mb-6">
+                    <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 text-xs font-black uppercase tracking-wider mb-2">
+                        Fin de la manche <span id="score-finished-round">1</span>
+                    </span>
+                    <h2 class="text-3xl font-black text-white">Tableau des scores</h2>
+                </div>
+
+                <div id="scores-list" class="space-y-3">
+                    <!-- Classement généré en JS -->
+                </div>
+            </div>
+
+            <div class="pt-6">
+                <button onclick="proceedToNextRound()" class="w-full py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-black text-lg uppercase tracking-wide active:scale-95 transition shadow-xl">
+                    Manche suivante →
+                </button>
+            </div>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- 5. ÉCRAN FIN DE PARTIE -->
+        <!-- ========================================================= -->
+        <main id="screen-end" class="hidden flex-1 flex flex-col justify-between p-6 overflow-y-auto">
+            <div>
+                <div class="text-center mb-6">
+                    <div class="text-5xl mb-2">🏆</div>
+                    <p class="text-xs font-black uppercase tracking-widest text-amber-400">Partie terminée</p>
+                    <h2 id="winner-name" class="text-3xl font-black text-white mt-1">Équipe Gagnante</h2>
+                </div>
+
+                <div id="final-leaderboard" class="space-y-2.5 mb-6">
+                    <!-- Classement final -->
+                </div>
+
+                <!-- Stats Fun -->
+                <div class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-4 space-y-3">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-zinc-400">Stats de la soirée</h3>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-zinc-400">Mot le plus passé :</span>
+                        <span id="stat-most-skipped" class="font-bold text-rose-400 text-right">—</span>
+                    </div>
+                    <div class="flex justify-between items-center text-sm">
+                        <span class="text-zinc-400">Total de cartes jouées :</span>
+                        <span id="stat-total-cards" class="font-bold text-white">40</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-6">
+                <button onclick="resetToSetup()" class="w-full py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-zinc-950 font-black text-lg uppercase tracking-wide active:scale-95 transition">
+                    Nouvelle partie
+                </button>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- LOGIQUE JAVASCRIPT & BIBLIOTHÈQUE DE 400 MOTS -->
+    <!-- ========================================================= -->
+    <script>
+        // --- COULEURS DES ÉQUIPES ---
+        const TEAM_COLORS = [
+            { name: 'Ambre', hex: '#fbbf24', twBg: 'bg-amber-400', twBorder: 'border-amber-400', defaultName: 'Les Lions' },
+            { name: 'Cyan', hex: '#22d3ee', twBg: 'bg-cyan-400', twBorder: 'border-cyan-400', defaultName: 'Les Requins' },
+            { name: 'Rose', hex: '#fb7185', twBg: 'bg-rose-400', twBorder: 'border-rose-400', defaultName: 'Les Flamants' },
+            { name: 'Émeraude', hex: '#34d399', twBg: 'bg-emerald-400', twBorder: 'border-emerald-400', defaultName: 'Les Dragons' },
+            { name: 'Violet', hex: '#a78bfa', twBg: 'bg-violet-400', twBorder: 'border-violet-400', defaultName: 'Les Panthères' },
+            { name: 'Orange', hex: '#fb923c', twBg: 'bg-orange-400', twBorder: 'border-orange-400', defaultName: 'Les Renards' }
+        ];
+
+        // --- BIBLIOTHÈQUE INTÉGRÉE : 4 THÈMES x 100 MOTS DISTINCTS = 400 MOTS ---
+        // Contextes possibles : 'Enfants', 'Ados', 'Famille', 'Adultes'
+        // Format: [texte, hint(optionnel), tagsContexte]
+        const RAW_LIBRARIES = {
+            'Généraliste': {
+                icon: '🌍',
+                color: 'text-amber-400',
+                words: [
+                    ['Tour Eiffel', 'Monument', ['Enfants','Ados','Famille','Adultes']],
+                    ['Pyramide', 'Égypte', ['Enfants','Ados','Famille','Adultes']],
+                    ['Volcan', 'Nature', ['Enfants','Ados','Famille','Adultes']],
+                    ['Boussole', 'Objet', ['Enfants','Ados','Famille','Adultes']],
+                    ['Parachute', 'Aviation', ['Enfants','Ados','Famille','Adultes']],
+                    ['Chocolat', 'Gourmandise', ['Enfants','Ados','Famille','Adultes']],
+                    ['Croissant', 'Boulangerie', ['Enfants','Ados','Famille','Adultes']],
+                    ['Baguette', 'Pain', ['Enfants','Ados','Famille','Adultes']],
+                    ['Fromage', 'Gastronomie', ['Enfants','Ados','Famille','Adultes']],
+                    ['Pizza', 'Cuisine', ['Enfants','Ados','Famille','Adultes']],
+                    ['Sushi', 'Japon', ['Ados','Famille','Adultes']],
+                    ['Raclette', 'Hiver', ['Enfants','Ados','Famille','Adultes']],
+                    ['Barbecue', 'Été', ['Enfants','Ados','Famille','Adultes']],
+                    ['Caméléon', 'Animal', ['Enfants','Ados','Famille','Adultes']],
+                    ['Pingouin', 'Animal', ['Enfants','Ados','Famille','Adultes']],
+                    ['Dauphin', 'Animal', ['Enfants','Ados','Famille','Adultes']],
+                    ['Licorne', 'Créature', ['Enfants','Ados','Famille','Adultes']],
+                    ['Dragon', 'Créature', ['Enfants','Ados','Famille','Adultes']],
+                    ['Fantôme', 'Surnaturel', ['Enfants','Ados','Famille','Adultes']],
+                    ['Vampire', 'Créature', ['Ados','Famille','Adultes']],
+                    ['Momie', 'Égypte', ['Enfants','Ados','Famille','Adultes']],
+                    ['Astronaute', 'Espace', ['Enfants','Ados','Famille','Adultes']],
+                    ['Pompier', 'Métier', ['Enfants','Ados','Famille','Adultes']],
+                    ['Pirate', 'Aventure', ['Enfants','Ados','Famille','Adultes']],
+                    ['Détective', 'Métier', ['Enfants','Ados','Famille','Adultes']],
+                    ['Magicien', 'Spectacle', ['Enfants','Ados','Famille','Adultes']],
+                    ['Chirurgien', 'Médecine', ['Ados','Famille','Adultes']],
+                    ['Architecte', 'Métier', ['Ados','Famille','Adultes']],
+                    ['Apiculteur', 'Métier', ['Famille','Adultes']],
+                    ['Funambule', 'Cirque', ['Famille','Adultes']],
+                    ['Sous-marin', 'Véhicule', ['Enfants','Ados','Famille','Adultes']],
+                    ['Montgolfière', 'Véhicule', ['Enfants','Ados','Famille','Adultes']],
+                    ['Trottinette', 'Transport', ['Enfants','Ados','Famille','Adultes']],
+                    ['Caravane', 'Voyage', ['Famille','Adultes']],
+                    ['Téléscope', 'Science', ['Enfants','Ados','Famille','Adultes']],
+                    ['Microscope', 'Science', ['Enfants','Ados','Famille','Adultes']],
+                    ['Sablier', 'Temps', ['Enfants','Ados','Famille','Adultes']],
+                    ['Réveil', 'Objet', ['Enfants','Ados','Famille','Adultes']],
+                    ['Parapluie', 'Objet', ['Enfants','Ados','Famille','Adultes']],
+                    ['Hamac', 'Détente', ['Enfants','Ados','Famille','Adultes']],
+                    ['Igloo', 'Maison', ['Enfants','Ados','Famille','Adultes']],
+                    ['Phare', 'Mer', ['Enfants','Ados','Famille','Adultes']],
+                    ['Labyrinthe', 'Jeu', ['Enfants','Ados','Famille','Adultes']],
+                    ['Trampoline', 'Loisir', ['Enfants','Ados','Famille','Adultes']],
+                    ['Karaoké', 'Soirée', ['Ados','Famille','Adultes']],
+                    ['Feu d\'artifice', 'Fête', ['Enfants','Ados','Famille','Adultes']],
+                    ['Confetti', 'Fête', ['Enfants','Ados','Famille','Adultes']],
+                    ['Somnambule', 'Sommeil', ['Ados','Famille','Adultes']],
+                    ['Cauchemar', 'Sommeil', ['Enfants','Ados','Famille','Adultes']],
+                    ['Arc-en-ciel', 'Météo', ['Enfants','Ados','Famille','Adultes']],
+                    ['Tornade', 'Météo', ['Enfants','Ados','Famille','Adultes']],
+                    ['Avalanche', 'Montagne', ['Ados','Famille','Adultes']],
+                    ['Mirage', 'Désert', ['Famille','Adultes']],
+                    ['Geyser', 'Nature', ['Famille','Adultes']],
+                    ['Fossile', 'Histoire', ['Enfants','Ados','Famille','Adultes']],
+                    ['Dinosaure', 'Préhistoire', ['Enfants','Ados','Famille','Adultes']],
+                    ['Chevalier', 'Moyen Âge', ['Enfants','Ados','Famille','Adultes']],
+                    ['Catapulte', 'Moyen Âge', ['Enfants','Ados','Famille','Adultes']],
+                    ['Guillotine', 'Histoire', ['Adultes','Ados']],
+                    ['Napoléon', 'Histoire', ['Famille','Adultes']],
+                    ['Cléopâtre', 'Histoire', ['Famille','Adultes','Ados']],
+                    ['Léonard de Vinci', 'Artiste', ['Famille','Adultes']],
+                    ['Einstein', 'Science', ['Ados','Famille','Adultes']],
+                    ['Marie Curie', 'Science', ['Famille','Adultes']],
+                    ['Beethoven', 'Musique', ['Famille','Adultes']],
+                    ['Mozart', 'Musique', ['Enfants','Ados','Famille','Adultes']],
+                    ['Accordéon', 'Instrument', ['Enfants','Ados','Famille','Adultes']],
+                    ['Saxophone', 'Instrument', ['Ados','Famille','Adultes']],
+                    ['Batterie', 'Instrument', ['Enfants','Ados','Famille','Adultes']],
+                    ['Violon', 'Instrument', ['Enfants','Ados','Famille','Adultes']],
+                    ['Cornemuse', 'Instrument', ['Famille','Adultes']],
+                    ['Cactus', 'Plante', ['Enfants','Ados','Famille','Adultes']],
+                    ['Tournesol', 'Fleur', ['Enfants','Ados','Famille','Adultes']],
+                    ['Bambou', 'Plante', ['Enfants','Ados','Famille','Adultes']],
+                    ['Champignon', 'Nature', ['Enfants','Ados','Famille','Adultes']],
+                    ['Escargot', 'Animal', ['Enfants','Ados','Famille','Adultes']],
+                    ['Pieuvre', 'Animal', ['Enfants','Ados','Famille','Adultes']],
+                    ['Flamant rose', 'Animal', ['Enfants','Ados','Famille','Adultes']],
+                    ['Koala', 'Animal', ['Enfants','Ados','Famille','Adultes']],
+                    ['Kangourou', 'Animal', ['Enfants','Ados','Famille','Adultes']],
+                    ['Paresseux', 'Animal', ['Enfants','Ados','Famille','Adultes']],
+                    ['Moustique', 'Insecte', ['Enfants','Ados','Famille','Adultes']],
+                    ['Coccinelle', 'Insecte', ['Enfants','Ados','Famille','Adultes']],
+                    ['Scarabée', 'Insecte', ['Enfants','Ados','Famille','Adultes']],
+                    ['Couronne', 'Objet', ['Enfants','Ados','Famille','Adultes']],
+                    ['Menottes', 'Objet', ['Adultes','Ados']],
+                    ['Champagne', 'Boisson', ['Adultes','Famille']],
+                    ['Cocktail', 'Boisson', ['Adultes','Ados']],
+                    ['Expresso', 'Boisson', ['Adultes','Famille']],
+                    ['Gueule de bois', 'Soirée', ['Adultes']],
+                    ['Coup de foudre', 'Amour', ['Ados','Famille','Adultes']],
+                    ['Rendez-vous', 'Vie', ['Ados','Famille','Adultes']],
+                    ['Embouteillage', 'Voiture', ['Famille','Adultes']],
+                    ['Grasse matinée', 'Vie', ['Enfants','Ados','Famille','Adultes']],
+                    ['Tondeuse', 'Jardin', ['Famille','Adultes']],
+                    ['Aspirateur', 'Maison', ['Enfants','Ados','Famille','Adultes']],
+                    ['Grille-pain', 'Cuisine', ['Enfants','Ados','Famille','Adultes']],
+                    ['Tire-bouchon', 'Cuisine', ['Adultes','Famille']],
+                    ['Sarcasme', 'Humour', ['Adultes','Ados']],
+                    ['Nostalgie', 'Émotion', ['Adultes','Famille']]
+                ]
+            },
+            'Ciné & Séries': {
+                icon: '🎬',
+                color: 'text-rose-400',
+                words: [
+                    ['Harry Potter', 'Saga', ['Enfants','Ados','Famille','Adultes']],
+                    ['Star Wars', 'Saga', ['Enfants','Ados','Famille','Adultes']],
+                    ['Dark Vador', 'Personnage', ['Enfants','Ados','Famille','Adultes']],
+                    ['Yoda', 'Personnage', ['Enfants','Ados','Famille','Adultes']],
+                    ['Le Roi Lion', 'Disney', ['Enfants','Ados','Famille','Adultes']],
+                    ['Simba', 'Personnage', ['Enfants','Ados','Famille','Adultes']],
+                    ['Shrek', 'Animation', ['Enfants','Ados','Famille','Adultes']],
+                    ['Toy Story', 'Pixar', ['Enfants','Ados','Famille','Adultes']],
+                    ['Ratatouille', 'Pixar', ['Enfants','Ados','Famille','Adultes']],
+                    ['La Reine des Neiges', 'Disney', ['Enfants','Ados','Famille','Adultes']],
+                    ['Olaf', 'Personnage', ['Enfants','Ados','Famille','Adultes']],
+                    ['Minions', 'Animation', ['Enfants','Ados','Famille','Adultes']],
+                    ['Bob l\'éponge', 'Dessin animé', ['Enfants','Ados','Famille','Adultes']],
+                    ['Les Simpson', 'Série', ['Ados','Famille','Adultes']],
+                    ['Homer Simpson', 'Personnage', ['Ados','Famille','Adultes']],
+                    ['Astérix', 'BD / Film', ['Enfants','Ados','Famille','Adultes']],
+                    ['Obélix', 'Personnage', ['Enfants','Ados','Famille','Adultes']],
+                    ['Tintin', 'BD / Film', ['Enfants','Ados','Famille','Adultes']],
+                    ['Lucky Luke', 'BD', ['Enfants','Ados','Famille','Adultes']],
+                    ['James Bond', 'Film', ['Ados','Famille','Adultes']],
+                    ['Indiana Jones', 'Film', ['Enfants','Ados','Famille','Adultes']],
+                    ['Jurassic Park', 'Film', ['Enfants','Ados','Famille','Adultes']],
+                    ['Titanic', 'Film', ['Ados','Famille','Adultes']],
+                    ['Avatar', 'Film', ['Enfants','Ados','Famille','Adultes']],
+                    ['Matrix', 'Film', ['Ados','Adultes']],
+                    ['Inception', 'Film', ['Ados','Adultes']],
+                    ['Interstellar', 'Film', ['Ados','Adultes']],
+                    ['Pulp Fiction', 'Film', ['Adultes']],
+                    ['Fight Club', 'Film', ['Adultes']],
+                    ['Le Parrain', 'Film', ['Adultes']],
+                    ['Scarface', 'Film', ['Adultes']],
+                    ['Forrest Gump', 'Film', ['Ados','Famille','Adultes']],
+                    ['Gladiator', 'Film', ['Ados','Adultes']],
+                    ['Braveheart', 'Film', ['Adultes']],
+                    ['Rocky Balboa', 'Film', ['Famille','Adultes']],
+                    ['Rambo', 'Film', ['Adultes']],
+                    ['Terminator', 'Film', ['Ados','Adultes']],
+                    ['Retour vers le futur', 'Film', ['Enfants','Ados','Famille','Adultes']],
+                    ['E.T.', 'Film', ['Enfants','Ados','Famille','Adultes']],
+                    ['SOS Fantômes', 'Film', ['Enfants','Ados','Famille','Adultes']],
+                    ['Maman j\'ai raté l\'avion', 'Film', ['Enfants','Ados','Famille','Adultes']],
+                    ['La Grande Vadrouille', 'Film FR', ['Famille','Adultes']],
+                    ['Le Dîner de Cons', 'Film FR', ['Famille','Adultes']],
+                    ['Les Bronzés', 'Film FR', ['Adultes','Famille']],
+                    ['Les Visiteurs', 'Film FR', ['Famille','Adultes']],
+                    ['OSS 117', 'Film FR', ['Adultes','Ados']],
+                    ['Intouchables', 'Film FR', ['Ados','Famille','Adultes']],
+                    ['Amélie Poulain', 'Film FR', ['Famille','Adultes']],
+                    ['Bienvenue chez les Ch\'tis', 'Film FR', ['Famille','Adultes']],
+                    ['La Soupe aux Choux', 'Film FR', ['Famille','Adultes']],
+                    ['Louis de Funès', 'Acteur', ['Enfants','Ados','Famille','Adultes']],
+                    ['Omar Sy', 'Acteur', ['Ados','Famille','Adultes']],
+                    ['Jean Dujardin', 'Acteur', ['Ados','Famille','Adultes']],
+                    ['Tom Cruise', 'Acteur', ['Ados','Famille','Adultes']],
+                    ['Leonardo DiCaprio', 'Acteur', ['Ados','Famille','Adultes']],
+                    ['Brad Pitt', 'Acteur', ['Ados','Famille','Adultes']],
+                    ['Johnny Depp', 'Acteur', ['Ados','Famille','Adultes']],
+                    ['Jack Sparrow', 'Personnage', ['Enfants','Ados','Famille','Adultes']],
+                    ['Spider-Man', 'Super-héros', ['Enfants','Ados','Famille','Adultes']],
+                    ['Batman', 'Super-héros', ['Enfants','Ados','Famille','Adultes']],
+                    ['Joker', 'Méchant', ['Ados','Adultes']],
+                    ['Iron Man', 'Super-héros', ['Enfants','Ados','Famille','Adultes']],
+                    ['Superman', 'Super-héros', ['Enfants','Ados','Famille','Adultes']],
+                    ['Hulk', 'Super-héros', ['Enfants','Ados','Famille','Adultes']],
+                    ['Deadpool', 'Super-héros', ['Adultes','Ados']],
+                    ['Thanos', 'Méchant', ['Enfants','Ados','Famille','Adultes']],
+                    ['Le Seigneur des Anneaux', 'Saga', ['Ados','Famille','Adultes']],
+                    ['Gollum', 'Personnage', ['Ados','Famille','Adultes']],
+                    ['Gandalf', 'Personnage', ['Enfants','Ados','Famille','Adultes']],
+                    ['Dumbledore', 'Personnage', ['Enfants','Ados','Famille','Adultes']],
+                    ['Voldemort', 'Méchant', ['Enfants','Ados','Famille','Adultes']],
+                    ['Friends', 'Série', ['Ados','Famille','Adultes']],
+                    ['Game of Thrones', 'Série', ['Adultes']],
+                    ['Breaking Bad', 'Série', ['Adultes']],
+                    ['Stranger Things', 'Série', ['Ados','Adultes']],
+                    ['La Casa de Papel', 'Série', ['Ados','Adultes']],
+                    ['Squid Game', 'Série', ['Ados','Adultes']],
+                    ['Peaky Blinders', 'Série', ['Adultes']],
+                    ['Vikings', 'Série', ['Adultes']],
+                    ['The Walking Dead', 'Série', ['Adultes']],
+                    ['The Office', 'Série', ['Adultes','Ados']],
+                    ['Kaamelott', 'Série FR', ['Ados','Famille','Adultes']],
+                    ['Lupin', 'Série FR', ['Ados','Famille','Adultes']],
+                    ['Wednesday', 'Série', ['Enfants','Ados','Famille','Adultes']],
+                    ['Black Mirror', 'Série', ['Adultes']],
+                    ['Sherlock Holmes', 'Personnage', ['Ados','Famille','Adultes']],
+                    ['Columbo', 'Série', ['Famille','Adultes']],
+                    ['Scooby-Doo', 'Dessin animé', ['Enfants','Ados','Famille','Adultes']],
+                    ['Tom et Jerry', 'Dessin animé', ['Enfants','Ados','Famille','Adultes']],
+                    ['Naruto', 'Anime', ['Enfants','Ados','Adultes']],
+                    ['One Piece', 'Anime', ['Enfants','Ados','Adultes']],
+                    ['Dragon Ball Z', 'Anime', ['Enfants','Ados','Adultes']],
+                    ['Goku', 'Personnage', ['Enfants','Ados','Adultes']],
+                    ['Totoro', 'Animation', ['Enfants','Ados','Famille','Adultes']],
+                    ['Pop-corn', 'Cinéma', ['Enfants','Ados','Famille','Adultes']],
+                    ['Tapis rouge', 'Cinéma', ['Famille','Adultes']],
+                    ['Oscar', 'Récompense', ['Famille','Adultes']],
+                    ['Cascadeur', 'Métier', ['Enfants','Ados','Famille','Adultes']],
+                    ['Générique', 'Cinéma', ['Enfants','Ados','Famille','Adultes']],
+                    ['Bande-annonce', 'Cinéma', ['Enfants','Ados','Famille','Adultes']]
+                ]
+            },
+            'Sport': {
+                icon: '⚽',
+                color: 'text-emerald-400',
+                words: [
+                    ['Football', 'Sport collectif', ['Enfants','Ados','Famille','Adultes']],
+                    ['Zinedine Zidane', 'Football', ['Ados','Famille','Adultes']],
+                    ['Kylian Mbappé', 'Football', ['Enfants','Ados','Famille','Adultes']],
+                    ['Lionel Messi', 'Football', ['Enfants','Ados','Famille','Adultes']],
+                    ['Cristiano Ronaldo', 'Football', ['Enfants','Ados','Famille','Adultes']],
+                    ['Penalty', 'Football', ['Enfants','Ados','Famille','Adultes']],
+                    ['Hors-jeu', 'Football', ['Ados','Famille','Adultes']],
+                    ['Carton rouge', 'Arbitrage', ['Enfants','Ados','Famille','Adultes']],
+                    ['Coup franc', 'Football', ['Enfants','Ados','Famille','Adultes']],
+                    ['Gardien de but', 'Poste', ['Enfants','Ados','Famille','Adultes']],
+                    ['Bicyclette', 'Geste technique', ['Ados','Famille','Adultes']],
+                    ['Tennis', 'Sport', ['Enfants','Ados','Famille','Adultes']],
+                    ['Roland-Garros', 'Tournoi', ['Famille','Adultes']],
+                    ['Rafael Nadal', 'Tennis', ['Ados','Famille','Adultes']],
+                    ['Roger Federer', 'Tennis', ['Famille','Adultes']],
+                    ['Novak Djokovic', 'Tennis', ['Ados','Famille','Adultes']],
+                    ['Tie-break', 'Tennis', ['Famille','Adultes']],
+                    ['Basket-ball', 'Sport', ['Enfants','Ados','Famille','Adultes']],
+                    ['Michael Jordan', 'Basket', ['Ados','Famille','Adultes']],
+                    ['LeBron James', 'Basket', ['Ados','Famille','Adultes']],
+                    ['Victor Wembanyama', 'Basket', ['Enfants','Ados','Famille','Adultes']],
+                    ['Dunk', 'Basket', ['Enfants','Ados','Famille','Adultes']],
+                    ['Lancer franc', 'Basket', ['Ados','Famille','Adultes']],
+                    ['Rugby', 'Sport', ['Enfants','Ados','Famille','Adultes']],
+                    ['Mêlée', 'Rugby', ['Famille','Adultes']],
+                    ['Haka', 'Rugby', ['Enfants','Ados','Famille','Adultes']],
+                    ['Antoine Dupont', 'Rugby', ['Ados','Famille','Adultes']],
+                    ['Tour de France', 'Cyclisme', ['Famille','Adultes']],
+                    ['Maillot jaune', 'Cyclisme', ['Famille','Adultes']],
+                    ['Peloton', 'Cyclisme', ['Famille','Adultes']],
+                    ['Formule 1', 'Auto', ['Ados','Famille','Adultes']],
+                    ['Arrêt au stand', 'F1', ['Ados','Famille','Adultes']],
+                    ['Michael Schumacher', 'F1', ['Famille','Adultes']],
+                    ['Lewis Hamilton', 'F1', ['Ados','Famille','Adultes']],
+                    ['Max Verstappen', 'F1', ['Ados','Adultes']],
+                    ['Natation', 'Sport', ['Enfants','Ados','Famille','Adultes']],
+                    ['Papillon', 'Nage', ['Enfants','Ados','Famille','Adultes']],
+                    ['Crawl', 'Nage', ['Enfants','Ados','Famille','Adultes']],
+                    ['Léon Marchand', 'Natation', ['Enfants','Ados','Famille','Adultes']],
+                    ['Judo', 'Art martial', ['Enfants','Ados','Famille','Adultes']],
+                    ['Teddy Riner', 'Judo', ['Enfants','Ados','Famille','Adultes']],
+                    ['Ceinture noire', 'Arts martiaux', ['Enfants','Ados','Famille','Adultes']],
+                    ['Karaté', 'Art martial', ['Enfants','Ados','Famille','Adultes']],
+                    ['Boxe', 'Combat', ['Ados','Famille','Adultes']],
+                    ['Uppercut', 'Boxe', ['Ados','Adultes']],
+                    ['K.O.', 'Combat', ['Ados','Famille','Adultes']],
+                    ['Mohamed Ali', 'Boxe', ['Famille','Adultes']],
+                    ['Mike Tyson', 'Boxe', ['Adultes','Ados']],
+                    ['Athlétisme', 'Sport', ['Enfants','Ados','Famille','Adultes']],
+                    ['Usain Bolt', 'Sprint', ['Enfants','Ados','Famille','Adultes']],
+                    ['Marathon', 'Course', ['Famille','Adultes']],
+                    ['Saut à la perche', 'Athlétisme', ['Enfants','Ados','Famille','Adultes']],
+                    ['Lancer de javelot', 'Athlétisme', ['Famille','Adultes']],
+                    ['Relais 4x100m', 'Athlétisme', ['Ados','Famille','Adultes']],
+                    ['Volley-ball', 'Sport', ['Enfants','Ados','Famille','Adultes']],
+                    ['Handball', 'Sport', ['Enfants','Ados','Famille','Adultes']],
+                    ['Golf', 'Sport', ['Famille','Adultes']],
+                    ['Birdie', 'Golf', ['Adultes']],
+                    ['Tiger Woods', 'Golf', ['Adultes','Famille']],
+                    ['Ski alpin', 'Hiver', ['Enfants','Ados','Famille','Adultes']],
+                    ['Slalom', 'Ski', ['Enfants','Ados','Famille','Adultes']],
+                    ['Snowboard', 'Hiver', ['Enfants','Ados','Famille','Adultes']],
+                    ['Bobsleigh', 'Hiver', ['Famille','Adultes']],
+                    ['Curling', 'Hiver', ['Famille','Adultes']],
+                    ['Patinage artistique', 'Hiver', ['Enfants','Ados','Famille','Adultes']],
+                    ['Hockey sur glace', 'Sport', ['Enfants','Ados','Famille','Adultes']],
+                    ['Surf', 'Glisse', ['Enfants','Ados','Famille','Adultes']],
+                    ['Skateboard', 'Glisse', ['Enfants','Ados','Famille','Adultes']],
+                    ['Escalade', 'Sport', ['Enfants','Ados','Famille','Adultes']],
+                    ['Plongée', 'Aquatique', ['Enfants','Ados','Famille','Adultes']],
+                    ['Aviron', 'Aquatique', ['Famille','Adultes']],
+                    ['Escrime', 'Sport', ['Enfants','Ados','Famille','Adultes']],
+                    ['Tir à l\'arc', 'Sport', ['Enfants','Ados','Famille','Adultes']],
+                    ['Équitation', 'Sport', ['Enfants','Ados','Famille','Adultes']],
+                    ['Badminton', 'Sport', ['Enfants','Ados','Famille','Adultes']],
+                    ['Ping-pong', 'Sport', ['Enfants','Ados','Famille','Adultes']],
+                    ['Pétanque', 'Loisir', ['Enfants','Ados','Famille','Adultes']],
+                    ['Mölkky', 'Jeu', ['Enfants','Ados','Famille','Adultes']],
+                    ['Bowling', 'Loisir', ['Enfants','Ados','Famille','Adultes']],
+                    ['Strike', 'Bowling', ['Enfants','Ados','Famille','Adultes']],
+                    ['Billard', 'Jeu', ['Ados','Famille','Adultes']],
+                    ['Fléchettes', 'Jeu', ['Ados','Famille','Adultes']],
+                    ['Flamme olympique', 'J.O.', ['Enfants','Ados','Famille','Adultes']],
+                    ['Médaille d\'or', 'J.O.', ['Enfants','Ados','Famille','Adultes']],
+                    ['Podium', 'Compétition', ['Enfants','Ados','Famille','Adultes']],
+                    ['Arbitre', 'Rôle', ['Enfants','Ados','Famille','Adultes']],
+                    ['Supporter', 'Public', ['Enfants','Ados','Famille','Adultes']],
+                    ['Pom-pom girl', 'Show', ['Enfants','Ados','Famille','Adultes']],
+                    ['Dopage', 'Scandale', ['Adultes']],
+                    ['Prolongations', 'Match', ['Ados','Famille','Adultes']],
+                    ['Troisième mi-temps', 'Soirée', ['Adultes']],
+                    ['Crampon', 'Équipement', ['Enfants','Ados','Famille','Adultes']],
+                    ['Protège-tibia', 'Équipement', ['Enfants','Ados','Famille','Adultes']],
+                    ['Chronomètre', 'Outil', ['Enfants','Ados','Famille','Adultes']],
+                    ['Sifflet', 'Outil', ['Enfants','Ados','Famille','Adultes']],
+                    ['Échauffement', 'Entraînement', ['Enfants','Ados','Famille','Adultes']],
+                    ['Crampe', 'Blessure', ['Ados','Famille','Adultes']],
+                    ['Foulure', 'Blessure', ['Famille','Adultes']],
+                    ['Gainage', 'Fitness', ['Ados','Famille','Adultes']],
+                    ['Burpees', 'Fitness', ['Ados','Adultes']]
+                ]
+            },
+            'Pop Culture & Jeux': {
+                icon: '🎮',
+                color: 'text-violet-400',
+                words: [
+                    ['Super Mario', 'Jeu vidéo', ['Enfants','Ados','Famille','Adultes']],
+                    ['Luigi', 'Personnage', ['Enfants','Ados','Famille','Adultes']],
+                    ['Yoshi', 'Personnage', ['Enfants','Ados','Famille','Adultes']],
+                    ['Bowser', 'Méchant', ['Enfants','Ados','Famille','Adultes']],
+                    ['Mario Kart', 'Jeu vidéo', ['Enfants','Ados','Famille','Adultes']],
+                    ['Carapace bleue', 'Mario Kart', ['Enfants','Ados','Famille','Adultes']],
+                    ['Pokémon', 'Licence', ['Enfants','Ados','Famille','Adultes']],
+                    ['Pikachu', 'Pokémon', ['Enfants','Ados','Famille','Adultes']],
+                    ['Dracaufeu', 'Pokémon', ['Enfants','Ados','Adultes']],
+                    ['Pokéball', 'Objet', ['Enfants','Ados','Famille','Adultes']],
+                    ['Minecraft', 'Jeu vidéo', ['Enfants','Ados','Famille','Adultes']],
+                    ['Creeper', 'Minecraft', ['Enfants','Ados']],
+                    ['Fortnite', 'Jeu vidéo', ['Enfants','Ados','Adultes']],
+                    ['Roblox', 'Jeu vidéo', ['Enfants','Ados']],
+                    ['Among Us', 'Jeu', ['Enfants','Ados','Adultes']],
+                    ['Imposteur', 'Rôle', ['Enfants','Ados','Adultes']],
+                    ['Zelda', 'Jeu vidéo', ['Enfants','Ados','Famille','Adultes']],
+                    ['Sonic', 'Personnage', ['Enfants','Ados','Famille','Adultes']],
+                    ['Pac-Man', 'Arcade', ['Enfants','Ados','Famille','Adultes']],
+                    ['Tetris', 'Arcade', ['Enfants','Ados','Famille','Adultes']],
+                    ['Pong', 'Rétro', ['Famille','Adultes']],
+                    ['Donkey Kong', 'Jeu vidéo', ['Enfants','Ados','Famille','Adultes']],
+                    ['Crash Bandicoot', 'Jeu vidéo', ['Ados','Adultes']],
+                    ['Lara Croft', 'Héroïne', ['Ados','Adultes']],
+                    ['Assassin\'s Creed', 'Jeu vidéo', ['Ados','Adultes']],
+                    ['Call of Duty', 'FPS', ['Ados','Adultes']],
+                    ['GTA', 'Jeu vidéo', ['Ados','Adultes']],
+                    ['FIFA', 'Jeu sport', ['Enfants','Ados','Famille','Adultes']],
+                    ['The Sims', 'Jeu', ['Enfants','Ados','Famille','Adultes']],
+                    ['Animal Crossing', 'Jeu', ['Enfants','Ados','Famille']],
+                    ['Just Dance', 'Jeu', ['Enfants','Ados','Famille','Adultes']],
+                    ['Monopoly', 'Jeu société', ['Enfants','Ados','Famille','Adultes']],
+                    ['Uno', 'Jeu cartes', ['Enfants','Ados','Famille','Adultes']],
+                    ['Loup-Garou', 'Jeu société', ['Enfants','Ados','Famille','Adultes']],
+                    ['Cluedo', 'Jeu société', ['Enfants','Ados','Famille','Adultes']],
+                    ['Risk', 'Jeu société', ['Ados','Famille','Adultes']],
+                    ['Échecs', 'Jeu', ['Enfants','Ados','Famille','Adultes']],
+                    ['Dame', 'Jeu', ['Enfants','Ados','Famille','Adultes']],
+                    ['Puissance 4', 'Jeu', ['Enfants','Ados','Famille','Adultes']],
+                    ['Jenga', 'Jeu', ['Enfants','Ados','Famille','Adultes']],
+                    ['Twister', 'Jeu', ['Enfants','Ados','Famille','Adultes']],
+                    ['Pictionary', 'Jeu', ['Enfants','Ados','Famille','Adultes']],
+                    ['Time\'s Up', 'Jeu', ['Enfants','Ados','Famille','Adultes']],
+                    ['Scrabble', 'Jeu', ['Famille','Adultes']],
+                    ['Trivial Pursuit', 'Jeu', ['Famille','Adultes']],
+                    ['Lego', 'Jouet', ['Enfants','Ados','Famille','Adultes']],
+                    ['Playmobil', 'Jouet', ['Enfants','Famille']],
+                    ['Rubik\'s Cube', 'Casse-tête', ['Enfants','Ados','Famille','Adultes']],
+                    ['Tamagotchi', 'Rétro', ['Famille','Adultes']],
+                    ['Game Boy', 'Console', ['Famille','Adultes']],
+                    ['PlayStation', 'Console', ['Enfants','Ados','Famille','Adultes']],
+                    ['Nintendo Switch', 'Console', ['Enfants','Ados','Famille','Adultes']],
+                    ['Xbox', 'Console', ['Ados','Adultes']],
+                    ['Casque VR', 'Tech', ['Ados','Famille','Adultes']],
+                    ['YouTube', 'Plateforme', ['Enfants','Ados','Famille','Adultes']],
+                    ['TikTok', 'Réseau', ['Enfants','Ados','Adultes']],
+                    ['Instagram', 'Réseau', ['Ados','Famille','Adultes']],
+                    ['Snapchat', 'Réseau', ['Enfants','Ados']],
+                    ['Twitch', 'Streaming', ['Ados','Adultes']],
+                    ['Netflix', 'Streaming', ['Enfants','Ados','Famille','Adultes']],
+                    ['Spotify', 'Musique', ['Ados','Famille','Adultes']],
+                    ['Discord', 'App', ['Ados','Adultes']],
+                    ['Wikipedia', 'Site', ['Enfants','Ados','Famille','Adultes']],
+                    ['Mème', 'Internet', ['Ados','Adultes']],
+                    ['Rickroll', 'Internet', ['Ados','Adultes']],
+                    ['Selfie', 'Photo', ['Enfants','Ados','Famille','Adultes']],
+                    ['Emoji', 'Message', ['Enfants','Ados','Famille','Adultes']],
+                    ['Hashtag', 'Réseau', ['Ados','Famille','Adultes']],
+                    ['Influenceur', 'Métier', ['Ados','Famille','Adultes']],
+                    ['Podcast', 'Audio', ['Ados','Famille','Adultes']],
+                    ['Cosplay', 'Geek', ['Ados','Adultes']],
+                    ['Manga', 'BD', ['Enfants','Ados','Adultes']],
+                    ['K-Pop', 'Musique', ['Enfants','Ados','Adultes']],
+                    ['BTS', 'Groupe', ['Enfants','Ados']],
+                    ['Taylor Swift', 'Chanteuse', ['Enfants','Ados','Famille','Adultes']],
+                    ['Beyoncé', 'Chanteuse', ['Ados','Famille','Adultes']],
+                    ['Michael Jackson', 'Roi de la Pop', ['Enfants','Ados','Famille','Adultes']],
+                    ['Daft Punk', 'Musique', ['Ados','Famille','Adultes']],
+                    ['Queen', 'Rock', ['Famille','Adultes']],
+                    ['Bob Marley', 'Musique', ['Famille','Adultes']],
+                    ['Eminem', 'Rap', ['Ados','Adultes']],
+                    ['Orelsan', 'Rap FR', ['Ados','Adultes']],
+                    ['Angèle', 'Chanteuse', ['Enfants','Ados','Famille','Adultes']],
+                    ['Stromae', 'Chanteur', ['Enfants','Ados','Famille','Adultes']],
+                    ['DJ', 'Musique', ['Ados','Famille','Adultes']],
+                    ['Autotune', 'Musique', ['Ados','Adultes']],
+                    ['Vinyle', 'Rétro', ['Famille','Adultes']],
+                    ['Cassette VHS', 'Rétro', ['Famille','Adultes']],
+                    ['Disquette', 'Rétro', ['Adultes']],
+                    ['Bug informatique', 'Tech', ['Ados','Famille','Adultes']],
+                    ['Wi-Fi', 'Tech', ['Enfants','Ados','Famille','Adultes']],
+                    ['Bluetooth', 'Tech', ['Enfants','Ados','Famille','Adultes']],
+                    ['Mode avion', 'Tech', ['Enfants','Ados','Famille','Adultes']],
+                    ['Battery low', 'Tech', ['Enfants','Ados','Famille','Adultes']],
+                    ['Mot de passe', 'Tech', ['Enfants','Ados','Famille','Adultes']],
+                    ['Captcha', 'Internet', ['Ados','Adultes']],
+                    ['Spoiler', 'Culture', ['Ados','Famille','Adultes']],
+                    ['Easter Egg', 'Jeu vidéo', ['Ados','Adultes']],
+                    ['Game Over', 'Jeu vidéo', ['Enfants','Ados','Famille','Adultes']],
+                    ['Boss final', 'Jeu vidéo', ['Enfants','Ados','Adultes']]
+                ]
+            }
+        };
+
+        // --- ÉTAT DE L'APPLICATION ---
+        let state = {
+            selectedThemes: ['Généraliste'],
+            selectedContext: 'Famille',
+            turnDurationSec: 30,
+            wordCount: 40,
+            teams: [], // { id, name, colorHex, twBg, score }
+            round: 1, // 1, 2, 3
+            activeTeamIndex: 0,
+            masterDeck: [], // Toutes les cartes tirées pour la partie
+            roundDeck: [], // Cartes restantes dans la manche en cours
+            turnHistory: [], // Pile d'undo pour le tour en cours: { card, action: 'found' | 'skip' }
+            currentCard: null,
+            timerRemainingSec: 30,
+            carryOverSec: null, // Reliquat conservé si le paquet est vidé
+            timerInterval: null,
+            soundEnabled: true,
+            isWordHidden: false,
+            wakeLock: null
+        };
+
+        // --- AUDIO WEB API (Aucun fichier externe) ---
+        let audioCtx = null;
+        function ensureAudio() {
+            if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playBeep(freq = 880, duration = 0.08, type = 'sine', vol = 0.12) {
+            if (!state.soundEnabled) return;
+            try {
+                ensureAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
+
+        function playFoundSound() {
+            playBeep(587.33, 0.08, 'triangle', 0.15);
+            setTimeout(() => playBeep(880, 0.12, 'triangle', 0.15), 60);
+        }
+
+        function playSkipSound() {
+            playBeep(260, 0.12, 'sawtooth', 0.08);
+        }
+
+        function playBuzzerSound() {
+            playBeep(180, 0.45, 'sawtooth', 0.2);
+            setTimeout(() => playBeep(140, 0.45, 'sawtooth', 0.2), 180);
+        }
+
+        function vibrate(pattern) {
+            if (navigator.vibrate) {
+                try { navigator.vibrate(pattern); } catch (e) {}
+            }
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            document.getElementById('icon-sound-on').classList.toggle('hidden', !state.soundEnabled);
+            document.getElementById('icon-sound-off').classList.toggle('hidden', state.soundEnabled);
+            showToast(state.soundEnabled ? 'Sons activés' : 'Sons coupés');
+        }
+
+        // --- WAKE LOCK (Empêcher la mise en veille) ---
+        async function requestWakeLock() {
+            try {
+                if ('wakeLock' in navigator) {
+                    state.wakeLock = await navigator.wakeLock.request('screen');
+                }
+            } catch (err) {}
+        }
+
+        // --- UTILITAIRES ---
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('opacity-0');
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => toast.classList.add('opacity-0'), 2200);
+        }
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function showScreen(screenId) {
+            ['screen-setup', 'screen-transition', 'screen-play', 'screen-scores', 'screen-end'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+
+            const roundBadge = document.getElementById('header-round-badge');
+            if (screenId === 'screen-transition' || screenId === 'screen-play') {
+                roundBadge.classList.remove('hidden');
+                roundBadge.textContent = `Manche ${state.round}/3`;
+            } else {
+                roundBadge.classList.add('hidden');
+            }
+        }
+
+        // --- INITIALISATION DE L'ÉCRAN DE CONFIGURATION ---
+        function initSetup() {
+            renderTeamInputs();
+            renderThemes();
+            selectContext(state.selectedContext);
+            updateMaxWords();
+            validateStartButton();
+        }
+
+        function renderTeamInputs() {
+            const count = parseInt(document.getElementById('select-team-count').value, 10);
+            const container = document.getElementById('team-inputs-container');
+            const existingNames = Array.from(container.querySelectorAll('input')).map(i => i.value);
+            
+            container.innerHTML = '';
+            for (let i = 0; i < count; i++) {
+                const col = TEAM_COLORS[i % TEAM_COLORS.length];
+                const val = existingNames[i] || col.defaultName;
+                const row = document.createElement('div');
+                row.className = 'flex items-center gap-3 bg-zinc-950/80 p-2 rounded-xl border border-zinc-800';
+                row.innerHTML = `
+                    <span class="w-4 h-4 rounded-full shrink-0 ml-1 shadow-sm" style="background-color: ${col.hex}"></span>
+                    <input type="text" data-index="${i}" value="${val}" placeholder="Équipe ${i+1}" maxlength="20"
+                        class="w-full bg-transparent text-white font-bold text-sm focus:outline-none py-1">
+                `;
+                container.appendChild(row);
+            }
+        }
+
+        function renderThemes() {
+            const grid = document.getElementById('themes-grid');
+            grid.innerHTML = '';
+            Object.keys(RAW_LIBRARIES).forEach(themeName => {
+                const lib = RAW_LIBRARIES[themeName];
+                const isSelected = state.selectedThemes.includes(themeName);
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => toggleTheme(themeName);
+                btn.className = `p-3.5 rounded-2xl border-2 text-left transition flex flex-col gap-1 active:scale-95 ${
+                    isSelected 
+                    ? 'bg-amber-400/15 border-amber-400 text-white shadow-[0_0_15px_rgba(251,191,36,0.12)]' 
+                    : 'bg-zinc-950/60 border-zinc-800 text-zinc-400 hover:border-zinc-700'
+                }`;
+                btn.innerHTML = `
+                    <div class="flex items-center justify-between w-full">
+                        <span class="text-xl">${lib.icon}</span>
+                        ${isSelected ? '<span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>' : ''}
+                    </div>
+                    <span class="font-extrabold text-sm leading-tight mt-1 ${isSelected ? 'text-white' : 'text-zinc-300'}">${themeName}</span>
+                    <span class="text-[11px] font-semibold text-zinc-500">100 mots</span>
+                `;
+                grid.appendChild(btn);
+            });
+            document.getElementById('theme-counter').textContent = `${state.selectedThemes.length} / 2 max`;
+        }
+
+        function toggleTheme(themeName) {
+            const idx = state.selectedThemes.indexOf(themeName);
+            if (idx > -1) {
+                state.selectedThemes.splice(idx, 1);
+            } else {
+                if (state.selectedThemes.length >= 2) {
+                    showToast('⚠️ 2 thèmes maximum autorisés !');
+                    playSkipSound();
+                    return;
+                }
+                state.selectedThemes.push(themeName);
+            }
+            renderThemes();
+            updateMaxWords();
+            validateStartButton();
+        }
+
+        function selectContext(ctx) {
+            state.selectedContext = ctx;
+            document.querySelectorAll('.ctx-btn').forEach(btn => {
+                const active = btn.dataset.ctx === ctx;
+                btn.className = `ctx-btn p-3 rounded-xl border-2 text-sm font-bold transition flex items-center justify-center gap-2 active:scale-95 ${
+                    active 
+                    ? 'bg-zinc-100 text-zinc-950 border-white shadow-md' 
+                    : 'bg-zinc-950/60 text-zinc-400 border-zinc-800 hover:border-zinc-700'
+                }`;
+            });
+        }
+
+        function updateTimeDisplay(val) {
+            state.turnDurationSec = parseInt(val, 10);
+            document.getElementById('time-display').textContent = `${val} sec`;
+        }
+
+        function updateMaxWords() {
+            const max = Math.max(100, state.selectedThemes.length * 100);
+            document.getElementById('max-words-label').textContent = max;
+            const input = document.getElementById('input-words');
+            input.max = max;
+            clampWordCount();
+        }
+
+        function adjustWordCount(delta) {
+            const input = document.getElementById('input-words');
+            input.value = parseInt(input.value || 40, 10) + delta;
+            clampWordCount();
+        }
+
+        function clampWordCount() {
+            const input = document.getElementById('input-words');
+            const max = parseInt(input.max, 10) || 100;
+            let val = parseInt(input.value, 10);
+            if (isNaN(val) || val < 15) val = 15;
+            if (val > max) val = max;
+            input.value = val;
+            state.wordCount = val;
+        }
+
+        function validateStartButton() {
+            const btn = document.getElementById('btn-start-game');
+            btn.disabled = state.selectedThemes.length === 0;
+        }
+
+        // --- TIRAGE ÉQUILIBRÉ & PONDÉRÉ PAR CONTEXTE ---
+        function pickWordsFromTheme(themeName, count, context) {
+            const all = RAW_LIBRARIES[themeName].words;
+            const matching = all.filter(w => w[2].includes(context));
+            const fallback = all.filter(w => !w[2].includes(context));
+
+            const pool = [...shuffle(matching), ...shuffle(fallback)];
+            return pool.slice(0, count).map((w, i) => ({
+                id: `${themeName}-${i}-${w[0]}`,
+                text: w[0],
+                hint: w[1],
+                theme: themeName,
+                timesSkipped: 0
+            }));
+        }
+
+        function buildMasterDeck() {
+            const total = state.wordCount;
+            let deck = [];
+
+            if (state.selectedThemes.length === 1) {
+                deck = pickWordsFromTheme(state.selectedThemes[0], total, state.selectedContext);
+            } else {
+                // Équilibrage strict 50/50 (si impair ex: 15 => 8 et 7)
+                const half1 = Math.ceil(total / 2);
+                const half2 = total - half1;
+                const t1 = pickWordsFromTheme(state.selectedThemes[0], half1, state.selectedContext);
+                const t2 = pickWordsFromTheme(state.selectedThemes[1], half2, state.selectedContext);
+                deck = [...t1, ...t2];
+            }
+            return shuffle(deck);
+        }
+
+        // --- DÉMARRAGE DE LA PARTIE ---
+        function startGame() {
+            if (state.selectedThemes.length === 0) return;
+            ensureAudio();
+            requestWakeLock();
+
+            // Récupérer les équipes
+            const inputs = document.querySelectorAll('#team-inputs-container input');
+            state.teams = Array.from(inputs).map((inp, i) => ({
+                id: i,
+                name: inp.value.trim() || TEAM_COLORS[i].defaultName,
+                colorHex: TEAM_COLORS[i].hex,
+                score: 0
+            }));
+
+            state.masterDeck = buildMasterDeck();
+            state.round = 1;
+            state.activeTeamIndex = 0;
+            state.carryOverSec = null;
+            state.roundDeck = shuffle(state.masterDeck);
+
+            prepareTransitionScreen();
+        }
+
+        const ROUND_INFO = {
+            1: { title: 'Description libre', rule: 'Fais deviner librement, sans dire le mot. INTERDIT de passer !' },
+            2: { title: '1 seul mot', rule: 'Un unique mot par carte ! Tu peux passer si besoin.' },
+            3: { title: 'Le Mime', rule: 'Interdiction de parler ou faire des bruits. Mime tout !' }
+        };
+
+        function prepareTransitionScreen() {
+            const team = state.teams[state.activeTeamIndex];
+            const info = ROUND_INFO[state.round];
+            const timeAvailable = state.carryOverSec !== null ? state.carryOverSec : state.turnDurationSec;
+
+            document.getElementById('trans-round-label').textContent = `Manche ${state.round} / 3`;
+            document.getElementById('trans-round-title').textContent = info.title;
+            document.getElementById('trans-round-rule').textContent = info.rule;
+
+            const badge = document.getElementById('trans-team-badge');
+            badge.style.backgroundColor = team.colorHex;
+
+            const nameEl = document.getElementById('trans-team-name');
+            nameEl.textContent = team.name;
+            nameEl.style.color = team.colorHex;
+
+            document.getElementById('trans-words-left').textContent = state.roundDeck.length;
+            document.getElementById('trans-time-available').textContent = `${timeAvailable}s`;
+            
+            const carryBadge = document.getElementById('trans-carryover-badge');
+            carryBadge.classList.toggle('hidden', state.carryOverSec === null);
+
+            showScreen('screen-transition');
+        }
+
+        // --- TOUR ACTIF ---
+        function startTurn() {
+            ensureAudio();
+            state.timerRemainingSec = state.carryOverSec !== null ? state.carryOverSec : state.turnDurationSec;
+            state.carryOverSec = null;
+            state.turnHistory = [];
+            state.isWordHidden = false;
+
+            const team = state.teams[state.activeTeamIndex];
+            document.getElementById('play-team-dot').style.backgroundColor = team.colorHex;
+            document.getElementById('play-team-name').textContent = team.name;
+
+            // Bouton Passer désactivé en manche 1
+            const skipBtn = document.getElementById('btn-skip');
+            const skipNote = document.getElementById('skip-disabled-note');
+            const leftHint = document.getElementById('swipe-left-hint');
+            if (state.round === 1) {
+                skipBtn.disabled = true;
+                skipNote.classList.remove('hidden');
+                leftHint.classList.add('opacity-20');
+            } else {
+                skipBtn.disabled = false;
+                skipNote.classList.add('hidden');
+                leftHint.classList.remove('opacity-20');
+            }
+
+            updatePlayUI();
+            drawNextCard();
+            showScreen('screen-play');
+            startTimer();
+        }
+
+        function startTimer() {
+            clearInterval(state.timerInterval);
+            renderTimer();
+            state.timerInterval = setInterval(() => {
+                state.timerRemainingSec--;
+                renderTimer();
+
+                if (state.timerRemainingSec <= 5 && state.timerRemainingSec > 0) {
+                    playBeep(950, 0.09, 'sine', 0.16);
+                    vibrate(60);
+                }
+
+                if (state.timerRemainingSec <= 0) {
+                    clearInterval(state.timerInterval);
+                    playBuzzerSound();
+                    vibrate([200, 100, 200]);
+                    openTimeoutModal();
+                }
+            }, 1000);
+        }
+
+        function renderTimer() {
+            const box = document.getElementById('play-timer-box');
+            box.textContent = Math.max(0, state.timerRemainingSec);
+            if (state.timerRemainingSec <= 5) {
+                box.className = 'px-4 py-1.5 rounded-xl bg-rose-600 border border-rose-400 font-black text-2xl tabular-nums text-white animate-pulse-fast shadow-[0_0_15px_rgba(225,29,72,0.5)]';
+            } else if (state.timerRemainingSec <= 10) {
+                box.className = 'px-4 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400 font-black text-2xl tabular-nums text-amber-400';
+            } else {
+                box.className = 'px-4 py-1.5 rounded-xl bg-zinc-950 border border-zinc-800 font-black text-2xl tabular-nums text-white';
+            }
+        }
+
+        function drawNextCard() {
+            if (state.roundDeck.length === 0) {
+                endRound();
+                return;
+            }
+            state.currentCard = state.roundDeck[0];
+            document.getElementById('word-text').textContent = state.currentCard.text;
+            document.getElementById('word-hint').textContent = state.currentCard.hint || '';
+            document.getElementById('card-theme-tag').textContent = state.currentCard.theme;
+            
+            // Reset card visual state
+            const card = document.getElementById('word-card');
+            card.style.transform = '';
+            card.style.opacity = '1';
+            document.getElementById('card-content').classList.remove('blur-word');
+            state.isWordHidden = false;
+            updatePlayUI();
+        }
+
+        function updatePlayUI() {
+            document.getElementById('play-words-left').textContent = state.roundDeck.length;
+            document.getElementById('btn-undo').disabled = state.turnHistory.length === 0;
+        }
+
+        function handleFound() {
+            if (!state.currentCard || state.roundDeck.length === 0) return;
+            playFoundSound();
+            vibrate(30);
+
+            const foundCard = state.roundDeck.shift();
+            state.teams[state.activeTeamIndex].score++;
+            state.turnHistory.push({ card: foundCard, action: 'found' });
+
+            // Animation rapide droite
+            animateCardExit('right', () => {
+                if (state.roundDeck.length === 0) {
+                    clearInterval(state.timerInterval);
+                    state.carryOverSec = state.timerRemainingSec > 2 ? state.timerRemainingSec : null;
+                    endRound();
+                } else {
+                    drawNextCard();
+                }
+            });
+        }
+
+        function handleSkip() {
+            if (state.round === 1 || !state.currentCard || state.roundDeck.length <= 1) {
+                if (state.roundDeck.length === 1 && state.round > 1) {
+                    showToast('Dernier mot de la manche !');
+                }
+                return;
+            }
+            playSkipSound();
+            vibrate(25);
+
+            const skippedCard = state.roundDeck.shift();
+            skippedCard.timesSkipped++;
+            state.roundDeck.push(skippedCard); // Remis en fin de paquet
+            state.turnHistory.push({ card: skippedCard, action: 'skip' });
+
+            animateCardExit('left', () => drawNextCard());
+        }
+
+        function animateCardExit(dir, cb) {
+            const card = document.getElementById('word-card');
+            card.style.transform = `translateX(${dir === 'right' ? 120 : -120}px) rotate(${dir === 'right' ? 8 : -8}deg)`;
+            card.style.opacity = '0';
+            setTimeout(cb, 120);
+        }
+
+        function undoLastAction() {
+            if (state.turnHistory.length === 0) return;
+            const last = state.turnHistory.pop();
+            if (last.action === 'found') {
+                state.teams[state.activeTeamIndex].score--;
+                state.roundDeck.unshift(last.card);
+            } else if (last.action === 'skip') {
+                last.card.timesSkipped = Math.max(0, last.card.timesSkipped - 1);
+                // Retirer de la fin et remettre au début
+                const idx = state.roundDeck.findIndex(c => c.id === last.card.id);
+                if (idx > -1) state.roundDeck.splice(idx, 1);
+                state.roundDeck.unshift(last.card);
+            }
+            showToast('Action annulée');
+            drawNextCard();
+        }
+
+        // Anti-triche : cacher le mot
+        function hideWord(shouldHide) {
+            state.isWordHidden = shouldHide;
+            document.getElementById('card-content').classList.toggle('blur-word', shouldHide);
+        }
+        function toggleHideWordClick() {
+            // Pour desktop click rapide si besoin
+        }
+
+        // --- ARBITRAGE FIN DE CHRONO ---
+        function openTimeoutModal() {
+            document.getElementById('timeout-word-text').textContent = state.currentCard ? state.currentCard.text : '';
+            document.getElementById('modal-timeout').classList.remove('hidden');
+        }
+
+        function resolveTimeout(validated) {
+            document.getElementById('modal-timeout').classList.add('hidden');
+            if (validated && state.currentCard && state.roundDeck.length > 0) {
+                const card = state.roundDeck.shift();
+                state.teams[state.activeTeamIndex].score++;
+                playFoundSound();
+            } else if (state.roundDeck.length > 1) {
+                // On passe le mot en cours sous le paquet pour le prochain tour
+                const card = state.roundDeck.shift();
+                state.roundDeck.push(card);
+            }
+
+            // Passer à l'équipe suivante
+            state.activeTeamIndex = (state.activeTeamIndex + 1) % state.teams.length;
+
+            if (state.roundDeck.length === 0) {
+                endRound();
+            } else {
+                prepareTransitionScreen();
+            }
+        }
+
+        // --- FIN DE MANCHE & FIN DE PARTIE ---
+        function endRound() {
+            clearInterval(state.timerInterval);
+            if (state.round >= 3) {
+                showEndScreen();
+                return;
+            }
+
+            document.getElementById('score-finished-round').textContent = state.round;
+            const list = document.getElementById('scores-list');
+            const sorted = [...state.teams].sort((a, b) => b.score - a.score);
+            list.innerHTML = sorted.map((t, idx) => `
+                <div class="flex items-center justify-between p-4 rounded-2xl bg-zinc-900 border border-zinc-800">
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg font-black text-zinc-500 w-6">#${idx + 1}</span>
+                        <span class="w-4 h-4 rounded-full" style="background-color: ${t.colorHex}"></span>
+                        <span class="font-bold text-white text-lg">${t.name}</span>
+                    </div>
+                    <span class="text-2xl font-black text-amber-400">${t.score}</span>
+                </div>
+            `).join('');
+
+            showScreen('screen-scores');
+        }
+
+        function proceedToNextRound() {
+            state.round++;
+            state.roundDeck = shuffle(state.masterDeck);
+            prepareTransitionScreen();
+        }
+
+        function showEndScreen() {
+            const sorted = [...state.teams].sort((a, b) => b.score - a.score);
+            const winner = sorted[0];
+
+            const winEl = document.getElementById('winner-name');
+            winEl.textContent = winner.name;
+            winEl.style.color = winner.colorHex;
+
+            document.getElementById('final-leaderboard').innerHTML = sorted.map((t, idx) => `
+                <div class="flex items-center justify-between p-4 rounded-2xl ${idx === 0 ? 'bg-amber-400/15 border-2 border-amber-400' : 'bg-zinc-900 border border-zinc-800'}">
+                    <div class="flex items-center gap-3">
+                        <span class="text-xl font-black ${idx === 0 ? 'text-amber-400' : 'text-zinc-500'} w-7">${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : '#'+(idx+1)}</span>
+                        <span class="w-3.5 h-3.5 rounded-full" style="background-color: ${t.colorHex}"></span>
+                        <span class="font-black text-white">${t.name}</span>
+                    </div>
+                    <span class="text-2xl font-black ${idx === 0 ? 'text-amber-400' : 'text-white'}">${t.score} pts</span>
+                </div>
+            `).join('');
+
+            // Stats fun
+            const mostSkipped = [...state.masterDeck].sort((a, b) => b.timesSkipped - a.timesSkipped)[0];
+            document.getElementById('stat-most-skipped').textContent = (mostSkipped && mostSkipped.timesSkipped > 0)
+                ? `${mostSkipped.text} (${mostSkipped.timesSkipped}x)`
+                : 'Aucun !';
+            document.getElementById('stat-total-cards').textContent = state.masterDeck.length;
+
+            showScreen('screen-end');
+        }
+
+        function resetToSetup() {
+            clearInterval(state.timerInterval);
+            showScreen('screen-setup');
+        }
+
+        // --- GESTION DU SWIPE TACTILE SUR LA CARTE ---
+        (function setupSwipe() {
+            const card = document.getElementById('word-card');
+            let startX = 0;
+            let currentX = 0;
+            let isDragging = false;
+
+            card.addEventListener('touchstart', e => {
+                startX = e.touches[0].clientX;
+                currentX = startX;
+                isDragging = true;
+                card.classList.add('swiping');
+            }, { passive: true });
+
+            card.addEventListener('touchmove', e => {
+                if (!isDragging) return;
+                currentX = e.touches[0].clientX;
+                const diff = currentX - startX;
+                card.style.transform = `translateX(${diff}px) rotate(${diff * 0.04}deg)`;
+                card.style.borderColor = diff > 40 ? '#10b981' : (diff < -40 && state.round > 1 ? '#f43f5e' : '');
+            }, { passive: true });
+
+            card.addEventListener('touchend', () => {
+                if (!isDragging) return;
+                isDragging = false;
+                card.classList.remove('swiping');
+                card.style.borderColor = '';
+                const diff = currentX - startX;
+                if (diff > 85) {
+                    handleFound();
+                } else if (diff < -85 && state.round > 1) {
+                    handleSkip();
+                } else {
+                    card.style.transform = '';
+                }
+            });
+        })();
+
+        // Lancer l'initialisation
+        window.onload = initSetup;
+    </script>
+	<script>
+	  if ('serviceWorker' in navigator) {
+		window.addEventListener('load', () => {
+		  navigator.serviceWorker.register('./sw.js')
+			.then(() => console.log('Service Worker actif : prêt pour le hors ligne !'))
+			.catch((err) => console.error('Erreur Service Worker :', err));
+		});
+	  }
+	</script>
+</body>
+</html>
