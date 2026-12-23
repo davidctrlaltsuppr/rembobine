@@ -1,7 +1,7 @@
 {
-  "name": "Time's Up! Soirée",
-  "short_name": "Time's Up!",
-  "description": "Version dématérialisée du Time's Up pour jouer hors ligne en soirée.",
+  "name": "Rembobine !",
+  "short_name": "Rembobine !",
+  "description": "Jeu de mots à deviner en trois manches, à jouer en soirée.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
