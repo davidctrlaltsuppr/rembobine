@@ -1,4 +1,4 @@
-const CACHE_NAME = 'times-up-v5';
+const CACHE_NAME = 'rembobine-v1';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
