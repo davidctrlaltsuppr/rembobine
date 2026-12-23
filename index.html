@@ -44,7 +44,7 @@
     #btn-to-teams,#btn-go-turn,#btn-next-team,#btn-restart-all,#btn-start-game,#btn-round-end-next,#btn-round-intro-go{border-radius:8px;box-shadow:0 5px 0 var(--rose)}
     /* Étiquette de cassette pour la manche */
     #ready-round-badge{background:var(--papier)!important;color:var(--nuit)!important;border:0;border-top:8px solid var(--rose);border-radius:4px;font-family:VT323,monospace;font-size:1.4rem;transform:rotate(-1.5deg)}
-    #play-timer,#ready-time-left,#play-deck-count,#play-round-short,#round-intro-number,#countdown-number{font-family:VT323,monospace}
+    #play-timer,#ready-time-left,#play-deck-count,#play-round-short,#round-intro-number,#countdown-number,#round-intro-time{font-family:VT323,monospace}
     #play-timer{font-size:2.6rem;line-height:1}
     #screen-play::before{content:"▶ PLAY";font:1.5rem VT323,monospace;color:var(--turq)}
     /* Carte = cassette, mot écrit sur l'étiquette */
@@ -247,8 +247,14 @@
           </div>
 
           <div class="p-3.5 rounded-2xl bg-[#FFF6E0] text-[#17121F] flex items-center justify-between gap-3 shadow">
-            <span class="text-[11px] uppercase tracking-wider font-extrabold text-slate-600 shrink-0">Équipe qui commence</span>
-            <span id="round-intro-starter" class="text-base font-black text-right leading-tight min-w-0"></span>
+            <div class="min-w-0">
+              <div class="text-[11px] uppercase tracking-wider font-extrabold text-slate-600">Équipe qui commence</div>
+              <div id="round-intro-starter" class="text-base font-black leading-tight"></div>
+            </div>
+            <div class="text-right shrink-0 pl-2 border-l border-slate-300">
+              <div class="text-[10px] uppercase tracking-wider font-extrabold text-slate-500">Chrono</div>
+              <div id="round-intro-time" class="text-xl font-black text-slate-900 leading-none">40s</div>
+            </div>
           </div>
         </div>
       </div>
@@ -258,7 +264,7 @@
       </button>
     </section>
 
-    <!-- ECRAN 3 : PASSEZ LE TELEPHONE (LANCEMENT DE TOUR) -->
+    <!-- ECRAN 3 : PASSEZ LE TELEPHONE (ENTRE DEUX EQUIPES EN COURS DE MANCHE) -->
     <section id="screen-ready" class="hidden flex-1 flex flex-col justify-between gap-4 text-center">
       <div class="space-y-2 shrink-0 pt-1">
         <div id="ready-round-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
@@ -797,12 +803,14 @@
       }
 
       $('round-intro-starter').textContent = starter.name;
+      $('round-intro-time').textContent = starter.bonus
+        ? `${Math.ceil(state.timerRemaining)}s (+${starter.bonus})`
+        : `${Math.ceil(state.timerRemaining)}s`;
       showScreen('screen-round-intro');
     }
 
-    $('btn-round-intro-go').addEventListener('click', () => {
-      prepareReadyScreen();
-    });
+    // Directement au compte à rebours 3, 2, 1 sans passer par #screen-ready
+    $('btn-round-intro-go').addEventListener('click', startCountdown);
 
     function prepareReadyScreen() {
       const round = ROUNDS[state.roundIndex];
