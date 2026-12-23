@@ -508,7 +508,8 @@
           name: shuffledNames[i] || `Équipe ${i + 1}`,
           emoji: THEME_META[themeKey].emoji,
           color: TEAM_COLORS[i % TEAM_COLORS.length],
-          score: 0
+          score: 0,
+          bonus: 0 // temps gagné, conservé par l'équipe
         };
       });
     }
@@ -564,6 +565,7 @@
       buildDeck();
       state.roundIndex = 0;
       state.activeTeamIndex = 0;
+      state.teams.forEach(t => t.bonus = 0);
       state.timerRemaining = config.turnTime;
       prepareReadyScreen();
     });
@@ -576,7 +578,9 @@
       $('ready-team-name').textContent = `${team.emoji} ${team.name}`;
       $('ready-team-name').style.color = team.color.text;
       $('ready-cards-left').textContent = state.deck.length;
-      $('ready-time-left').textContent = `${Math.ceil(state.timerRemaining)}s`;
+      $('ready-time-left').textContent = team.bonus
+        ? `${Math.ceil(state.timerRemaining)}s (dont ${team.bonus}s de bonus)`
+        : `${Math.ceil(state.timerRemaining)}s`;
       showScreen('screen-ready');
     }
 
@@ -585,6 +589,9 @@
     function startTurn() {
       state.turnFoundCount = 0;
       state.history = [];
+      state.turnDuration = state.timerRemaining; // pour la jauge, bonus compris
+      state.teams[state.activeTeamIndex].bonus = 0; // le bonus est consommé
+      $('btn-next-team').disabled = false;
       updatePlayUI();
       showScreen('screen-play');
 
@@ -614,7 +621,7 @@
       const fillEl = $('timer-compartment-fill');
 
       timerEl.textContent = `${sec}s`;
-      const pct = Math.max(0, Math.min(100, (left / config.turnTime) * 100));
+      const pct = Math.max(0, Math.min(100, (left / state.turnDuration) * 100));
       fillEl.style.width = `${pct}%`;
 
       if (sec <= 5) {
@@ -714,12 +721,19 @@
       $('btn-validate-last').textContent = 'Validé ! ✓';
       $('turn-end-summary').textContent = `+${state.turnFoundCount} carte${state.turnFoundCount > 1 ? 's' : ''} trouvée${state.turnFoundCount > 1 ? 's' : ''} ce tour`;
       renderScoreList($('turn-end-scores'));
-      if (state.deck.length === 0) setTimeout(endRoundOrGame, 400);
+      if (state.deck.length === 0) {
+        $('btn-next-team').disabled = true; // évite de sauter une équipe
+        setTimeout(endRoundOrGame, 400);
+      }
     });
 
-    $('btn-next-team').addEventListener('click', () => {
+    function passToNextTeam() {
       state.activeTeamIndex = (state.activeTeamIndex + 1) % state.teams.length;
-      state.timerRemaining = config.turnTime;
+      state.timerRemaining = config.turnTime + state.teams[state.activeTeamIndex].bonus;
+    }
+
+    $('btn-next-team').addEventListener('click', () => {
+      passToNextTeam();
       prepareReadyScreen();
     });
 
@@ -727,7 +741,10 @@
       if (state.roundIndex < ROUNDS.length - 1) {
         state.roundIndex += 1;
         state.deck = shuffle(state.allCards);
-        state.timerRemaining = Math.max(5, Math.ceil(state.timerRemaining));
+        // L'équipe qui a fini garde son reliquat, la suivante ouvre la manche
+        const left = Math.ceil(state.timerRemaining);
+        state.teams[state.activeTeamIndex].bonus = left > 2 ? left : 0;
+        passToNextTeam();
         prepareReadyScreen();
       } else {
         const sorted = [...state.teams].sort((a, b) => b.score - a.score);
