@@ -1,4 +1,4 @@
-const CACHE_NAME = 'rembobine-v6';
+const CACHE_NAME = 'rembobine-v7';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
