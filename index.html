@@ -25,14 +25,14 @@
     }
     @keyframes pulseRed {
       from { transform: scale(1); color: #f87171; }
-      to { transform: scale(1.12); color: #ef4444; }
+      to { transform: scale(1.1); color: #ef4444; }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-dvh flex flex-col">
 
   <!-- HEADER COMPACT -->
-  <header class="px-4 py-3 flex items-center justify-between border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-20">
+  <header class="px-4 py-3 flex items-center justify-between border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-20 shrink-0">
     <div class="flex items-center gap-2">
       <span class="text-xl">⏱️</span>
       <h1 class="font-bold text-lg tracking-tight text-white">Time's Up!</h1>
@@ -42,103 +42,105 @@
     </button>
   </header>
 
-  <main class="flex-1 flex flex-col max-w-md w-full mx-auto p-4">
+  <main class="flex-1 flex flex-col max-w-md w-full mx-auto p-4 min-h-0">
 
     <!-- ECRAN 1 : CONFIGURATION -->
-    <section id="screen-setup" class="space-y-5 flex-1">
-      <div>
-        <h2 class="text-xl font-bold text-white mb-1">Configurer la partie</h2>
-        <p class="text-xs text-slate-400">1 seul téléphone • Bibliothèque intégrée hors ligne</p>
+    <section id="screen-setup" class="space-y-5 flex-1 flex flex-col justify-between">
+      <div class="space-y-5">
+        <div>
+          <h2 class="text-xl font-bold text-white mb-1">Configurer la partie</h2>
+          <p class="text-xs text-slate-400">1 seul téléphone • Bibliothèque intégrée hors ligne</p>
+        </div>
+
+        <!-- Nombre d'équipes -->
+        <div class="space-y-2">
+          <label class="text-sm font-semibold text-slate-200 block">Nombre d'équipes</label>
+          <div id="selector-teams" class="grid grid-cols-4 gap-2">
+            <button data-value="2" class="opt-btn py-2.5 rounded-xl font-semibold text-sm border transition">2</button>
+            <button data-value="3" class="opt-btn py-2.5 rounded-xl font-semibold text-sm border transition">3</button>
+            <button data-value="4" class="opt-btn py-2.5 rounded-xl font-semibold text-sm border transition">4</button>
+            <button data-value="5" class="opt-btn py-2.5 rounded-xl font-semibold text-sm border transition">5</button>
+          </div>
+        </div>
+
+        <!-- Thèmes (2 max) -->
+        <div class="space-y-2">
+          <div class="flex justify-between items-center">
+            <label class="text-sm font-semibold text-slate-200">Thèmes (2 max)</label>
+            <span id="theme-count" class="text-xs text-indigo-400 font-medium">1/2 sélectionné</span>
+          </div>
+          <div id="selector-themes" class="grid grid-cols-2 gap-2">
+            <button data-theme="pop" class="theme-btn p-3 rounded-xl border text-left transition">
+              <div class="text-base font-bold">🎬 Ciné &amp; Pop</div>
+              <div class="text-[11px] text-slate-400">Films, séries, jeux</div>
+            </button>
+            <button data-theme="sport" class="theme-btn p-3 rounded-xl border text-left transition">
+              <div class="text-base font-bold">🏆 Sport</div>
+              <div class="text-[11px] text-slate-400">Disciplines &amp; légendes</div>
+            </button>
+            <button data-theme="culture" class="theme-btn p-3 rounded-xl border text-left transition">
+              <div class="text-base font-bold">🌍 Culture G</div>
+              <div class="text-[11px] text-slate-400">Histoire, géo, sciences</div>
+            </button>
+            <button data-theme="quotidien" class="theme-btn p-3 rounded-xl border text-left transition">
+              <div class="text-base font-bold">🏠 Quotidien</div>
+              <div class="text-[11px] text-slate-400">Objets, métiers, vie</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Contexte -->
+        <div class="space-y-2">
+          <label class="text-sm font-semibold text-slate-200 block">Contexte</label>
+          <div id="selector-context" class="grid grid-cols-4 gap-2">
+            <button data-value="famille" class="ctx-btn py-2 rounded-xl text-xs font-semibold border transition">Famille</button>
+            <button data-value="enfants" class="ctx-btn py-2 rounded-xl text-xs font-semibold border transition">Enfants</button>
+            <button data-value="ados" class="ctx-btn py-2 rounded-xl text-xs font-semibold border transition">Ados</button>
+            <button data-value="adultes" class="ctx-btn py-2 rounded-xl text-xs font-semibold border transition">Adultes</button>
+          </div>
+        </div>
+
+        <!-- Temps par tour -->
+        <div class="space-y-2">
+          <label class="text-sm font-semibold text-slate-200 block">Temps par tour</label>
+          <div id="selector-time" class="grid grid-cols-4 gap-2">
+            <button data-value="30" class="time-btn py-2.5 rounded-xl font-semibold text-sm border transition">30s</button>
+            <button data-value="40" class="time-btn py-2.5 rounded-xl font-semibold text-sm border transition">40s</button>
+            <button data-value="45" class="time-btn py-2.5 rounded-xl font-semibold text-sm border transition">45s</button>
+            <button data-value="60" class="time-btn py-2.5 rounded-xl font-semibold text-sm border transition">60s</button>
+          </div>
+        </div>
+
+        <!-- Nombre de mots (même sélecteur que les autres paramètres) -->
+        <div class="space-y-2">
+          <div class="flex justify-between items-center">
+            <label class="text-sm font-semibold text-slate-200">Nombre de mots</label>
+            <span class="text-[11px] text-slate-400">Équilibré si 2 thèmes</span>
+          </div>
+          <div id="selector-words" class="grid grid-cols-4 gap-2">
+            <button data-value="15" class="word-btn py-2.5 rounded-xl font-semibold text-sm border transition">15</button>
+            <button data-value="20" class="word-btn py-2.5 rounded-xl font-semibold text-sm border transition">20</button>
+            <button data-value="25" class="word-btn py-2.5 rounded-xl font-semibold text-sm border transition">25</button>
+            <button data-value="30" class="word-btn py-2.5 rounded-xl font-semibold text-sm border transition">30</button>
+          </div>
+        </div>
       </div>
 
-      <!-- Nombre d'équipes (même sélecteur que Temps par tour) -->
-      <div class="space-y-2">
-        <label class="text-sm font-semibold text-slate-200 block">Nombre d'équipes</label>
-        <div id="selector-teams" class="grid grid-cols-4 gap-2">
-          <button data-value="2" class="opt-btn py-2.5 rounded-xl font-semibold text-sm border transition">2</button>
-          <button data-value="3" class="opt-btn py-2.5 rounded-xl font-semibold text-sm border transition">3</button>
-          <button data-value="4" class="opt-btn py-2.5 rounded-xl font-semibold text-sm border transition">4</button>
-          <button data-value="5" class="opt-btn py-2.5 rounded-xl font-semibold text-sm border transition">5</button>
-        </div>
-      </div>
-
-      <!-- Thèmes (2 max) -->
-      <div class="space-y-2">
-        <div class="flex justify-between items-center">
-          <label class="text-sm font-semibold text-slate-200">Thèmes (2 max)</label>
-          <span id="theme-count" class="text-xs text-indigo-400 font-medium">1/2 sélectionné</span>
-        </div>
-        <div id="selector-themes" class="grid grid-cols-2 gap-2">
-          <button data-theme="pop" class="theme-btn p-3 rounded-xl border text-left transition">
-            <div class="text-base font-bold">🎬 Ciné & Pop</div>
-            <div class="text-[11px] text-slate-400">Films, séries, jeux</div>
-          </button>
-          <button data-theme="sport" class="theme-btn p-3 rounded-xl border text-left transition">
-            <div class="text-base font-bold">🏆 Sport</div>
-            <div class="text-[11px] text-slate-400">Disciplines & légendes</div>
-          </button>
-          <button data-theme="culture" class="theme-btn p-3 rounded-xl border text-left transition">
-            <div class="text-base font-bold">🌍 Culture G</div>
-            <div class="text-[11px] text-slate-400">Histoire, géo, sciences</div>
-          </button>
-          <button data-theme="quotidien" class="theme-btn p-3 rounded-xl border text-left transition">
-            <div class="text-base font-bold">🏠 Quotidien</div>
-            <div class="text-[11px] text-slate-400">Objets, métiers, vie</div>
-          </button>
-        </div>
-      </div>
-
-      <!-- Contexte -->
-      <div class="space-y-2">
-        <label class="text-sm font-semibold text-slate-200 block">Contexte</label>
-        <div id="selector-context" class="grid grid-cols-4 gap-2">
-          <button data-value="famille" class="ctx-btn py-2 rounded-xl text-xs font-semibold border transition">Famille</button>
-          <button data-value="enfants" class="ctx-btn py-2 rounded-xl text-xs font-semibold border transition">Enfants</button>
-          <button data-value="ados" class="ctx-btn py-2 rounded-xl text-xs font-semibold border transition">Ados</button>
-          <button data-value="adultes" class="ctx-btn py-2 rounded-xl text-xs font-semibold border transition">Adultes</button>
-        </div>
-      </div>
-
-      <!-- Temps par tour -->
-      <div class="space-y-2">
-        <label class="text-sm font-semibold text-slate-200 block">Temps par tour</label>
-        <div id="selector-time" class="grid grid-cols-4 gap-2">
-          <button data-value="30" class="time-btn py-2.5 rounded-xl font-semibold text-sm border transition">30s</button>
-          <button data-value="40" class="time-btn py-2.5 rounded-xl font-semibold text-sm border transition">40s</button>
-          <button data-value="45" class="time-btn py-2.5 rounded-xl font-semibold text-sm border transition">45s</button>
-          <button data-value="60" class="time-btn py-2.5 rounded-xl font-semibold text-sm border transition">60s</button>
-        </div>
-      </div>
-
-      <!-- Nombre de mots -->
-      <div class="space-y-2">
-        <div class="flex justify-between items-center">
-          <label class="text-sm font-semibold text-slate-200">Nombre de mots</label>
-          <span id="word-count-label" class="text-sm font-bold text-indigo-400">30 mots</span>
-        </div>
-        <input id="input-words" type="range" min="15" max="60" step="1" value="30" class="w-full accent-indigo-500" />
-        <div class="flex justify-between text-[11px] text-slate-500">
-          <span>15 min</span>
-          <span>Équilibré si 2 thèmes</span>
-          <span>60 max</span>
-        </div>
-      </div>
-
-      <button id="btn-to-teams" class="w-full py-3.5 mt-2 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] font-bold text-white shadow-lg shadow-indigo-900/40 transition">
+      <button id="btn-to-teams" class="w-full py-3.5 mt-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] font-bold text-white shadow-lg shadow-indigo-900/40 transition shrink-0">
         Valider &amp; Voir les équipes →
       </button>
     </section>
 
-    <!-- ECRAN 2 : EQUIPES GENEREES SELON LES THEMES -->
-    <section id="screen-teams" class="hidden space-y-5 flex-1">
-      <div>
-        <h2 class="text-xl font-bold text-white mb-1">Vos équipes</h2>
+    <!-- ECRAN 2 : EQUIPES (RECADRAGE HAUT + REPARTITION EQUILIBREE + LOGO) -->
+    <section id="screen-teams" class="hidden flex-1 flex flex-col justify-between gap-4">
+      <div class="shrink-0">
+        <h2 class="text-xl font-bold text-white mb-0.5">Vos équipes</h2>
         <p id="teams-subtitle" class="text-xs text-slate-400">Noms générés selon vos thèmes (modifiables)</p>
       </div>
 
-      <div id="teams-list" class="space-y-3"></div>
+      <div id="teams-list" class="flex-1 flex flex-col justify-evenly gap-2.5 py-1"></div>
 
-      <div class="flex gap-2 pt-2">
+      <div class="flex gap-2 shrink-0 pt-1">
         <button id="btn-back-setup" class="w-1/3 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 font-semibold text-slate-200 transition">
           ← Retour
         </button>
@@ -148,72 +150,78 @@
       </div>
     </section>
 
-    <!-- ECRAN 3 : TRANSITION / PRET A JOUER -->
-    <section id="screen-ready" class="hidden flex-1 flex flex-col justify-between py-4 text-center">
-      <div class="space-y-2">
+    <!-- ECRAN 3 : LANCEMENT DE MANCHE (REGLE MISE EN AVANT + BOUTONS EN BAS) -->
+    <section id="screen-ready" class="hidden flex-1 flex flex-col justify-between gap-4 text-center">
+      <div class="space-y-1 shrink-0">
         <div id="ready-round-badge" class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
           Manche 1 / 3 • Description libre
         </div>
-        <h2 id="ready-round-rule" class="text-sm text-slate-400">Parle librement sans dire le mot ni sa racine.</h2>
+        <div class="pt-1">
+          <span class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Au tour de </span>
+          <span id="ready-team-name" class="text-lg font-extrabold">Équipe</span>
+        </div>
       </div>
 
-      <div class="my-8 p-6 rounded-3xl bg-slate-900 border border-slate-800 shadow-xl space-y-3">
-        <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold">Au tour de</p>
-        <div id="ready-team-name" class="text-3xl font-extrabold">Équipe</div>
+      <div class="flex-1 flex flex-col items-center justify-center p-6 rounded-3xl bg-slate-900 border border-slate-800 shadow-xl space-y-3">
+        <span class="text-xs uppercase tracking-widest text-indigo-300 font-bold">Règle de la manche</span>
+        <p id="ready-round-rule" class="text-2xl font-extrabold text-white leading-snug">
+          Parle librement sans dire le mot ni sa racine.
+        </p>
         <div class="pt-2 flex justify-center gap-4 text-xs text-slate-400">
           <span>Restant : <strong id="ready-cards-left" class="text-white">30</strong> cartes</span>
           <span>Chrono : <strong id="ready-time-left" class="text-white">40s</strong></span>
         </div>
       </div>
 
-      <button id="btn-go-turn" class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] font-extrabold text-lg text-white shadow-lg shadow-indigo-900/50 transition">
+      <button id="btn-go-turn" class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] font-extrabold text-lg text-white shadow-lg shadow-indigo-900/50 transition shrink-0">
         C'EST PARTI !
       </button>
     </section>
 
-    <!-- ECRAN 4 : EN JEU (CHRONO AFFICHE EN PERMANENCE) -->
-    <section id="screen-play" class="hidden flex-1 flex flex-col justify-between gap-4">
-      <!-- Bandeau supérieur avec Chronomètre bien visible -->
-      <div class="rounded-2xl bg-slate-900 border border-slate-800 p-3 space-y-2 shadow-lg">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2 min-w-0">
-            <span id="play-team-dot" class="w-3 h-3 rounded-full shrink-0"></span>
-            <span id="play-team-name" class="font-bold text-sm truncate">Équipe</span>
-          </div>
-          <!-- CHRONO PRINCIPAL -->
-          <div class="flex items-center gap-1.5 bg-slate-950 px-3 py-1 rounded-xl border border-slate-800">
-            <span class="text-xs">⏱</span>
-            <span id="play-timer" class="text-2xl font-mono font-black tabular-nums text-white leading-none">40</span>
-            <span class="text-xs text-slate-400 font-bold">s</span>
-          </div>
-          <div class="text-right">
-            <span id="play-round-short" class="text-xs font-bold text-indigo-300 block">M1</span>
-            <span id="play-deck-count" class="text-[11px] text-slate-400">30 rest.</span>
-          </div>
+    <!-- ECRAN 4 : EN JEU (CONTOUR CARTE = CHRONO QUI SE VIDE & CHANGE DE COULEUR) -->
+    <section id="screen-play" class="hidden flex-1 flex flex-col justify-between gap-3">
+      <div class="flex items-center justify-between px-1 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="play-team-dot" class="w-3 h-3 rounded-full shrink-0"></span>
+          <span id="play-team-name" class="font-bold text-sm truncate">Équipe</span>
         </div>
-        <!-- Barre de progression du chrono -->
-        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-          <div id="play-timer-bar" class="h-full bg-emerald-500 transition-all duration-100" style="width: 100%"></div>
+        <div class="flex items-center gap-2 text-xs text-slate-400">
+          <span id="play-round-short" class="font-bold text-indigo-300">M1</span>
+          <span>•</span>
+          <span id="play-deck-count">30 rest.</span>
         </div>
       </div>
 
-      <!-- CARTE MOT -->
-      <div id="card-container" class="flex-1 flex flex-col items-center justify-center rounded-3xl bg-slate-900 border-2 border-slate-700 p-6 text-center shadow-2xl min-h-[240px] relative">
-        <span id="card-theme-badge" class="absolute top-4 text-[11px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 font-semibold">
-          Thème
-        </span>
-        <div id="card-word" class="text-4xl font-black text-white leading-tight break-words">
-          MOT
+      <!-- CARTE MOT AVEC CONTOUR CHRONO -->
+      <div class="relative flex-1 min-h-[240px] flex items-center justify-center">
+        <svg id="card-timer-svg" class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <rect x="2" y="2" width="96" height="96" rx="10" ry="10"
+            fill="none" stroke="#1e293b" stroke-width="2.5" vector-effect="non-scaling-stroke" />
+          <rect id="card-timer-rect" x="2" y="2" width="96" height="96" rx="10" ry="10"
+            fill="none" stroke="#10b981" stroke-width="3.5" vector-effect="non-scaling-stroke"
+            pathLength="100" stroke-dasharray="100" stroke-dashoffset="0" />
+        </svg>
+
+        <div class="relative z-10 w-full h-full rounded-3xl bg-slate-900/95 p-6 flex flex-col items-center justify-center text-center shadow-2xl">
+          <span id="card-theme-badge" class="absolute top-4 text-[11px] uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 font-semibold">
+            Thème
+          </span>
+          <div id="card-word" class="text-4xl font-black text-white leading-tight break-words">
+            MOT
+          </div>
+          <div id="play-timer" class="absolute bottom-4 text-xs font-mono font-bold text-slate-400 tabular-nums">
+            40s
+          </div>
         </div>
       </div>
 
-      <!-- BOUTONS GROS POUCES -->
-      <div class="space-y-2 pb-2">
+      <!-- BOUTONS EN BAS -->
+      <div class="space-y-2 shrink-0">
         <div class="grid grid-cols-2 gap-3">
-          <button id="btn-skip" class="py-5 rounded-2xl bg-rose-600/90 hover:bg-rose-500 active:scale-95 font-extrabold text-lg text-white shadow-lg transition disabled:opacity-30 disabled:pointer-events-none">
+          <button id="btn-skip" class="py-4 rounded-2xl bg-rose-600/90 hover:bg-rose-500 active:scale-95 font-extrabold text-lg text-white shadow-lg transition disabled:opacity-30 disabled:pointer-events-none">
             ✗ PASSER
           </button>
-          <button id="btn-found" class="py-5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 font-extrabold text-lg text-white shadow-lg transition">
+          <button id="btn-found" class="py-4 rounded-2xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 font-extrabold text-lg text-white shadow-lg transition">
             ✓ TROUVÉ
           </button>
         </div>
@@ -224,42 +232,44 @@
     </section>
 
     <!-- ECRAN 5 : FIN DE TOUR / ARBITRAGE -->
-    <section id="screen-turn-end" class="hidden flex-1 flex flex-col justify-between py-4 text-center space-y-4">
-      <div class="space-y-1">
+    <section id="screen-turn-end" class="hidden flex-1 flex flex-col justify-between gap-4 text-center">
+      <div class="space-y-1 shrink-0">
         <div class="text-4xl">⏰</div>
         <h2 class="text-2xl font-black text-white">Temps écoulé !</h2>
         <p id="turn-end-summary" class="text-sm text-slate-400">+4 cartes trouvées ce tour</p>
       </div>
 
-      <div id="last-second-box" class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2">
-        <p class="text-xs text-amber-300 font-semibold">Arbitrage de dernière seconde</p>
-        <p class="text-sm text-slate-200">Dernière carte affichée : <strong id="last-second-word" class="text-white"></strong></p>
-        <button id="btn-validate-last" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">
-          Il l'a dit juste avant le bip ! (+1)
-        </button>
+      <div class="space-y-3 flex-1 flex flex-col justify-center">
+        <div id="last-second-box" class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2">
+          <p class="text-xs text-amber-300 font-semibold">Arbitrage de dernière seconde</p>
+          <p class="text-sm text-slate-200">Dernière carte affichée : <strong id="last-second-word" class="text-white"></strong></p>
+          <button id="btn-validate-last" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">
+            Il l'a dit juste avant le bip ! (+1)
+          </button>
+        </div>
+
+        <div class="space-y-2 text-left">
+          <h3 class="text-xs uppercase tracking-wider text-slate-400 font-bold">Scores actuels</h3>
+          <div id="turn-end-scores" class="space-y-2"></div>
+        </div>
       </div>
 
-      <div class="space-y-2 text-left">
-        <h3 class="text-xs uppercase tracking-wider text-slate-400 font-bold">Scores actuels</h3>
-        <div id="turn-end-scores" class="space-y-2"></div>
-      </div>
-
-      <button id="btn-next-team" class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 font-bold text-white transition">
+      <button id="btn-next-team" class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 font-bold text-white transition shrink-0">
         Passer à l'équipe suivante →
       </button>
     </section>
 
     <!-- ECRAN 6 : FIN DE PARTIE -->
-    <section id="screen-gameover" class="hidden flex-1 flex flex-col justify-between py-4 text-center space-y-5">
-      <div class="space-y-1">
+    <section id="screen-gameover" class="hidden flex-1 flex flex-col justify-between gap-4 text-center">
+      <div class="space-y-1 shrink-0">
         <div class="text-5xl">🏆</div>
         <h2 class="text-2xl font-black text-white">Fin de la partie !</h2>
         <p id="winner-text" class="text-emerald-400 font-bold text-lg"></p>
       </div>
 
-      <div id="final-scores" class="space-y-2 text-left"></div>
+      <div id="final-scores" class="space-y-2 text-left flex-1 flex flex-col justify-center"></div>
 
-      <button id="btn-restart-all" class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 font-bold text-white transition">
+      <button id="btn-restart-all" class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 font-bold text-white transition shrink-0">
         Rejouer une partie
       </button>
     </section>
@@ -267,35 +277,37 @@
   </main>
 
   <script>
-    // --- DONNEES : THEMES, COULEURS & NOMS D'EQUIPES THEMATIQUES ---
     const TEAM_COLORS = [
-      { bg: '#6366f1', text: '#818cf8' }, // Indigo
-      { bg: '#ec4899', text: '#f472b6' }, // Rose
-      { bg: '#10b981', text: '#34d399' }, // Emerald
-      { bg: '#f59e0b', text: '#fbbf24' }, // Amber
-      { bg: '#06b6d4', text: '#22d3ee' }  // Cyan
+      { bg: '#6366f1', text: '#818cf8' },
+      { bg: '#ec4899', text: '#f472b6' },
+      { bg: '#10b981', text: '#34d399' },
+      { bg: '#f59e0b', text: '#fbbf24' },
+      { bg: '#06b6d4', text: '#22d3ee' }
     ];
 
     const THEME_META = {
       pop: {
         label: 'Ciné & Pop',
+        emoji: '🎬',
         teamNames: ['Les Avengers', 'Les Jedis', 'Les Hobbits', 'Les Moldus', 'Les Ghostbusters']
       },
       sport: {
         label: 'Sport',
+        emoji: '🏆',
         teamNames: ['Les Champions', 'Les Titans', 'Les Invincibles', 'Les Gazelles', 'Les All-Stars']
       },
       culture: {
         label: 'Culture G',
+        emoji: '🌍',
         teamNames: ['Les Érudits', 'Les Cerveaux', 'Les Explorateurs', 'Les Génies', 'Les Philosophes']
       },
       quotidien: {
         label: 'Quotidien',
+        emoji: '🏠',
         teamNames: ['Les Zinzins', 'Les Bricoleurs', 'Les Gourmands', 'Les Flâneurs', 'Les Baroudeurs']
       }
     };
 
-    // Bibliothèque de mots intégrée (extrait varié — facilement extensible)
     const WORD_BANK = {
       pop: [
         'Star Wars','Harry Potter','Le Roi Lion','Batman','Spider-Man','Titanic','Avatar','Matrix','Jurassic Park','Shrek',
@@ -353,13 +365,12 @@
       { id: 3, label: 'Manche 3 / 3 • Mime', short: 'M3', rule: 'Silence total : fais deviner uniquement avec des gestes.', allowSkip: true }
     ];
 
-    // --- ETAT ---
     let config = {
       teamCount: 2,
       themes: ['pop'],
       context: 'famille',
       turnTime: 40,
-      wordCount: 30
+      wordCount: 25
     };
 
     let state = {
@@ -375,13 +386,14 @@
       lastShownCard: null
     };
 
-    // --- HELPERS UI ---
     const $ = (id) => document.getElementById(id);
+
     function showScreen(id) {
       ['screen-setup','screen-teams','screen-ready','screen-play','screen-turn-end','screen-gameover'].forEach(s => {
         $(s).classList.toggle('hidden', s !== id);
       });
       $('btnResetTop').classList.toggle('hidden', id === 'screen-setup');
+      window.scrollTo(0, 0);
     }
 
     function shuffle(arr) {
@@ -407,9 +419,7 @@
       } catch (e) {}
     }
 
-    // --- RENDER SELECTEURS SETUP ---
     function renderSetupControls() {
-      // Nombre d'équipes (même style que Temps par tour)
       document.querySelectorAll('#selector-teams .opt-btn').forEach(btn => {
         const active = Number(btn.dataset.value) === config.teamCount;
         btn.className = `opt-btn py-2.5 rounded-xl font-semibold text-sm border transition ${
@@ -417,7 +427,6 @@
         }`;
       });
 
-      // Thèmes
       document.querySelectorAll('#selector-themes .theme-btn').forEach(btn => {
         const active = config.themes.includes(btn.dataset.theme);
         btn.className = `theme-btn p-3 rounded-xl border text-left transition ${
@@ -426,7 +435,6 @@
       });
       $('theme-count').textContent = `${config.themes.length}/2 sélectionné${config.themes.length > 1 ? 's' : ''}`;
 
-      // Contexte
       document.querySelectorAll('#selector-context .ctx-btn').forEach(btn => {
         const active = btn.dataset.value === config.context;
         btn.className = `ctx-btn py-2 rounded-xl text-xs font-semibold border transition ${
@@ -434,7 +442,6 @@
         }`;
       });
 
-      // Temps par tour
       document.querySelectorAll('#selector-time .time-btn').forEach(btn => {
         const active = Number(btn.dataset.value) === config.turnTime;
         btn.className = `time-btn py-2.5 rounded-xl font-semibold text-sm border transition ${
@@ -442,15 +449,16 @@
         }`;
       });
 
-      $('word-count-label').textContent = `${config.wordCount} mots`;
+      document.querySelectorAll('#selector-words .word-btn').forEach(btn => {
+        const active = Number(btn.dataset.value) === config.wordCount;
+        btn.className = `word-btn py-2.5 rounded-xl font-semibold text-sm border transition ${
+          active ? 'bg-indigo-600 border-indigo-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300'
+        }`;
+      });
     }
 
-    // Listeners Setup
     document.querySelectorAll('#selector-teams .opt-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        config.teamCount = Number(btn.dataset.value);
-        renderSetupControls();
-      });
+      btn.addEventListener('click', () => { config.teamCount = Number(btn.dataset.value); renderSetupControls(); });
     });
 
     document.querySelectorAll('#selector-themes .theme-btn').forEach(btn => {
@@ -467,36 +475,30 @@
     });
 
     document.querySelectorAll('#selector-context .ctx-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        config.context = btn.dataset.value;
-        renderSetupControls();
-      });
+      btn.addEventListener('click', () => { config.context = btn.dataset.value; renderSetupControls(); });
     });
 
     document.querySelectorAll('#selector-time .time-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        config.turnTime = Number(btn.dataset.value);
-        renderSetupControls();
-      });
+      btn.addEventListener('click', () => { config.turnTime = Number(btn.dataset.value); renderSetupControls(); });
     });
 
-    $('input-words').addEventListener('input', (e) => {
-      config.wordCount = Number(e.target.value);
-      renderSetupControls();
+    document.querySelectorAll('#selector-words .word-btn').forEach(btn => {
+      btn.addEventListener('click', () => { config.wordCount = Number(btn.dataset.value); renderSetupControls(); });
     });
 
-    // --- GENERATION DES NOMS D'EQUIPES SELON LES THEMES ---
     function generateThematicTeams() {
       const pool = [];
-      config.themes.forEach(t => {
-        pool.push(...THEME_META[t].teamNames);
-      });
+      config.themes.forEach(t => pool.push(...THEME_META[t].teamNames));
       const shuffledNames = shuffle([...new Set(pool)]);
-      state.teams = Array.from({ length: config.teamCount }, (_, i) => ({
-        name: shuffledNames[i] || `Équipe ${i + 1}`,
-        color: TEAM_COLORS[i % TEAM_COLORS.length],
-        score: 0
-      }));
+      state.teams = Array.from({ length: config.teamCount }, (_, i) => {
+        const themeKey = config.themes[i % config.themes.length];
+        return {
+          name: shuffledNames[i] || `Équipe ${i + 1}`,
+          emoji: THEME_META[themeKey].emoji,
+          color: TEAM_COLORS[i % TEAM_COLORS.length],
+          score: 0
+        };
+      });
     }
 
     function renderTeamsScreen() {
@@ -506,11 +508,12 @@
       container.innerHTML = '';
       state.teams.forEach((team, idx) => {
         const row = document.createElement('div');
-        row.className = 'flex items-center gap-3 p-3 rounded-2xl bg-slate-900 border border-slate-800';
+        row.className = 'flex items-center gap-3 px-4 py-3 rounded-2xl bg-slate-900 border-2';
+        row.style.borderColor = team.color.bg;
         row.innerHTML = `
-          <span class="w-4 h-4 rounded-full shrink-0" style="background:${team.color.bg}"></span>
+          <span class="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0" style="background:${team.color.bg}26">${team.emoji}</span>
           <input type="text" value="${team.name}" data-idx="${idx}"
-            class="flex-1 bg-transparent text-white font-bold outline-none focus:text-indigo-300" />
+            class="flex-1 bg-transparent text-lg font-extrabold outline-none" style="color:${team.color.text}" />
         `;
         row.querySelector('input').addEventListener('input', (e) => {
           state.teams[idx].name = e.target.value.trim() || `Équipe ${idx + 1}`;
@@ -527,7 +530,6 @@
 
     $('btn-back-setup').addEventListener('click', () => showScreen('screen-setup'));
 
-    // --- CONSTRUCTION EQUILIBREE DU DECK ---
     function buildDeck() {
       const selected = [];
       if (config.themes.length === 1) {
@@ -559,14 +561,13 @@
       const team = state.teams[state.activeTeamIndex];
       $('ready-round-badge').textContent = round.label;
       $('ready-round-rule').textContent = round.rule;
-      $('ready-team-name').textContent = team.name;
+      $('ready-team-name').textContent = `${team.emoji} ${team.name}`;
       $('ready-team-name').style.color = team.color.text;
       $('ready-cards-left').textContent = state.deck.length;
-      $('ready-time-left').textContent = `${state.timerRemaining}s`;
+      $('ready-time-left').textContent = `${Math.ceil(state.timerRemaining)}s`;
       showScreen('screen-ready');
     }
 
-    // --- BOUCLE DE JEU ---
     $('btn-go-turn').addEventListener('click', startTurn);
 
     function startTurn() {
@@ -591,36 +592,36 @@
           if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
           endTurn(true);
         }
-      }, 100);
+      }, 80);
     }
 
     function renderTimer(left) {
       const sec = Math.ceil(left);
       const timerEl = $('play-timer');
-      timerEl.textContent = sec;
+      timerEl.textContent = `${sec}s`;
 
-      const pct = Math.max(0, Math.min(100, (left / config.turnTime) * 100));
-      const bar = $('play-timer-bar');
-      bar.style.width = `${pct}%`;
+      const pct = Math.max(0, Math.min(1, left / config.turnTime));
+      const rect = $('card-timer-rect');
+      rect.setAttribute('stroke-dashoffset', (100 * (1 - pct)).toFixed(2));
 
       if (sec <= 5) {
         timerEl.classList.add('pulse-danger');
-        bar.className = 'h-full bg-rose-500 transition-all duration-100';
+        rect.setAttribute('stroke', '#ef4444');
       } else if (sec <= 10) {
         timerEl.classList.remove('pulse-danger');
-        timerEl.className = 'text-2xl font-mono font-black tabular-nums text-amber-400 leading-none';
-        bar.className = 'h-full bg-amber-400 transition-all duration-100';
+        timerEl.className = 'absolute bottom-4 text-xs font-mono font-bold text-amber-400 tabular-nums';
+        rect.setAttribute('stroke', '#f59e0b');
       } else {
         timerEl.classList.remove('pulse-danger');
-        timerEl.className = 'text-2xl font-mono font-black tabular-nums text-white leading-none';
-        bar.className = 'h-full bg-emerald-500 transition-all duration-100';
+        timerEl.className = 'absolute bottom-4 text-xs font-mono font-bold text-slate-400 tabular-nums';
+        rect.setAttribute('stroke', '#10b981');
       }
     }
 
     function updatePlayUI() {
       const team = state.teams[state.activeTeamIndex];
       const round = ROUNDS[state.roundIndex];
-      $('play-team-name').textContent = team.name;
+      $('play-team-name').textContent = `${team.emoji} ${team.name}`;
       $('play-team-dot').style.background = team.color.bg;
       $('play-round-short').textContent = round.short;
       $('play-deck-count').textContent = `${state.deck.length} rest.`;
@@ -699,9 +700,7 @@
       $('btn-validate-last').textContent = 'Validé ! ✓';
       $('turn-end-summary').textContent = `+${state.turnFoundCount} carte${state.turnFoundCount > 1 ? 's' : ''} trouvée${state.turnFoundCount > 1 ? 's' : ''} ce tour`;
       renderScoreList($('turn-end-scores'));
-      if (state.deck.length === 0) {
-        setTimeout(endRoundOrGame, 400);
-      }
+      if (state.deck.length === 0) setTimeout(endRoundOrGame, 400);
     });
 
     $('btn-next-team').addEventListener('click', () => {
@@ -714,11 +713,11 @@
       if (state.roundIndex < ROUNDS.length - 1) {
         state.roundIndex += 1;
         state.deck = shuffle(state.allCards);
-        state.timerRemaining = Math.max(5, Math.ceil(state.timerRemaining)); // Reliquat conservé
+        state.timerRemaining = Math.max(5, Math.ceil(state.timerRemaining));
         prepareReadyScreen();
       } else {
         const sorted = [...state.teams].sort((a, b) => b.score - a.score);
-        $('winner-text').textContent = `Victoire : ${sorted[0].name} (${sorted[0].score} pts)`;
+        $('winner-text').textContent = `Victoire : ${sorted[0].emoji} ${sorted[0].name} (${sorted[0].score} pts)`;
         renderScoreList($('final-scores'), true);
         showScreen('screen-gameover');
       }
@@ -730,7 +729,7 @@
         <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800">
           <div class="flex items-center gap-2.5">
             <span class="w-3 h-3 rounded-full" style="background:${t.color.bg}"></span>
-            <span class="font-bold text-white">${t.name}</span>
+            <span class="font-bold text-white">${t.emoji} ${t.name}</span>
           </div>
           <span class="font-black text-indigo-300">${t.score} pts</span>
         </div>
@@ -747,10 +746,8 @@
       showScreen('screen-setup');
     });
 
-    // Init
     renderSetupControls();
 
-    // Service Worker
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
