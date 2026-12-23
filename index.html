@@ -55,11 +55,12 @@
     #btn-skip{background:var(--rose)!important;box-shadow:0 6px 0 #9c1f5c}
     #btn-found{background:var(--turq)!important;box-shadow:0 6px 0 #00615e}
     #btn-skip:active,#btn-found:active{transform:translateY(4px);box-shadow:none}
-    /* Neige à la fin du chrono */
-    #screen-turn-end{position:relative}
-    #screen-turn-end::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:repeating-radial-gradient(circle at 17% 32%,#fff 0 1px,#000 1px 3px);animation:neige .7s steps(6)}
-    @keyframes neige{0%{opacity:.8;background-position:0 0}99%{opacity:.5;background-position:40px 70px}100%{opacity:0}}
-    @media (prefers-reduced-motion:reduce){#screen-turn-end::after{animation:none}}
+    /* Fin du chrono : arrivée en douceur */
+    #screen-turn-end:not(.hidden){animation:arrivee .6s ease-out}
+    #screen-turn-end:not(.hidden) .text-4xl{animation:sonne .9s ease-in-out .2s 1}
+    @keyframes arrivee{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+    @keyframes sonne{20%{transform:rotate(-14deg)}40%{transform:rotate(11deg)}60%{transform:rotate(-7deg)}80%{transform:rotate(4deg)}}
+    @media (prefers-reduced-motion:reduce){#screen-turn-end,#screen-turn-end .text-4xl{animation:none!important}}
   </style>
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
@@ -452,9 +453,33 @@
       return a;
     }
 
+    let audioCtx = null;
+    function getAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state !== 'running') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function endSound() {
+      try {
+        const ctx = getAudio();
+        [[523, 0, .22], [392, .25, .22], [262, .5, .7]].forEach(([f, at, d]) => {
+          const osc = ctx.createOscillator(), gain = ctx.createGain(), t = ctx.currentTime + at;
+          osc.type = 'square';
+          osc.frequency.value = f;
+          gain.gain.setValueAtTime(0.25, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + d);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + d);
+        });
+      } catch (e) {}
+    }
+
     function beep(freq = 880, duration = 0.12) {
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const ctx = getAudio();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.frequency.value = freq;
@@ -621,6 +646,7 @@
     $('btn-go-turn').addEventListener('click', startTurn);
 
     function startTurn() {
+      try { getAudio(); } catch (e) {}
       state.turnFoundCount = 0;
       state.history = [];
       state.turnDuration = state.timerRemaining; // pour la jauge, bonus compris
@@ -641,7 +667,7 @@
 
         if (left <= 0) {
           clearInterval(state.timerInterval);
-          beep(320, 0.45);
+          endSound();
           if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
           endTurn(true);
         }
