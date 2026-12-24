@@ -442,6 +442,7 @@
 
   <script>
     const BONUS_MAX_SECONDS = 10;
+    const ALL_CONTEXTS = ['enfants', 'famille', 'ados', 'adultes'];
 
     const TEAM_COLORS = [
       { bg: '#6366f1', text: '#818cf8' },
@@ -494,17 +495,39 @@
       }
     };
 
+    const wordTag = (text, tags) => ({ text, tags });
+
     const WORD_BANK = {
       pop: [
         'Star Wars','Harry Potter','Le Roi Lion','Batman','Spider-Man','Titanic','Avatar','Matrix','Jurassic Park','Shrek',
         'Dark Vador','Yoda','Gandalf','Pikachu','Mario','Zelda','Minecraft','Fortnite','Pokémon','Stranger Things',
-        'Friends','Game of Thrones','Breaking Bad','La Casa de Papel','Squid Game','Astérix','Obélix','Tintin','Mickey','Iron Man',
-        'Thor','Hulk','Joker','Jack Sparrow','James Bond','Indiana Jones','Terminator','Alien','E.T.','Shining',
+        'Friends',
+        wordTag('Game of Thrones', ['ados', 'adultes']),
+        wordTag('Breaking Bad', ['adultes']),
+        wordTag('La Casa de Papel', ['ados', 'adultes']),
+        wordTag('Squid Game', ['ados', 'adultes']),
+        'Astérix','Obélix','Tintin','Mickey','Iron Man',
+        'Thor','Hulk',
+        wordTag('Joker', ['famille', 'ados', 'adultes']),
+        'Jack Sparrow','James Bond','Indiana Jones',
+        wordTag('Terminator', ['famille', 'ados', 'adultes']),
+        wordTag('Alien', ['ados', 'adultes']),
+        'E.T.',
+        wordTag('Shining', ['adultes']),
         'Forrest Gump','Gladiator','Inception','Interstellar','Ratatouille','Toy Story','Vice-Versa','La Reine des Neiges','Nemo','Buzz l’Éclair',
-        'Sonic','Pac-Man','Tetris','GTA','Sims','Among Us','Dora','Scooby-Doo','Bob l’Éponge','Les Simpson',
+        'Sonic','Pac-Man','Tetris',
+        wordTag('GTA', ['ados', 'adultes']),
+        'Sims','Among Us','Dora','Scooby-Doo','Bob l’Éponge','Les Simpson',
         'Naruto','One Piece','Dragon Ball','Goku','Totoro','Sherlock Holmes','Lupin','Kaamelott','Intouchables','Le Fabuleux Destin d’Amélie Poulain',
-        'Bienvenue chez les Ch’tis','La Grande Vadrouille','Les Bronzés','OSS 117','Le Cinquième Élément','Léon','Pulp Fiction','Kill Bill','Django Unchained','Rocky',
-        'Rambo','Karaté Kid','Back to the Future','DeLorean','Ghostbusters','Gremlins','Les Goonies','Beetlejuice','Edward aux mains d’argent','Charlie et la Chocolaterie',
+        'Bienvenue chez les Ch’tis','La Grande Vadrouille','Les Bronzés','OSS 117',
+        wordTag('Le Cinquième Élément', ['famille', 'ados', 'adultes']),
+        wordTag('Léon', ['ados', 'adultes']),
+        wordTag('Pulp Fiction', ['adultes']),
+        wordTag('Kill Bill', ['adultes']),
+        wordTag('Django Unchained', ['adultes']),
+        'Rocky',
+        wordTag('Rambo', ['famille', 'ados', 'adultes']),
+        'Karaté Kid','Back to the Future','DeLorean','Ghostbusters','Gremlins','Les Goonies','Beetlejuice','Edward aux mains d’argent','Charlie et la Chocolaterie',
         'Willy Wonka','Mary Poppins','Cendrillon','Raiponce','Vaiana','Encanto','Coco','Zootopie','Kung Fu Panda','Dragons'
       ],
       sport: [
@@ -534,10 +557,10 @@
       quotidien: [
         'Brosse à dents','Cafetière','Grille-pain','Aspirateur','Machine à laver','Télécommande','Parapluie','Lunettes de soleil','Clés','Portefeuille',
         'Sac à dos','Valise','Oreiller','Couette','Réveil','Miroir','Ciseaux','Agrafeuse','Scotch','Post-it',
-        'Vélo','Trottinette','Métro','Ascenseur','Escalator','Feu rouge','Rond-point','Parking','Valet','Ascenseur',
+        'Vélo','Trottinette','Métro','Ascenseur','Escalator','Feu rouge','Rond-point','Parking','Valet',
         'Boulangerie','Supermarché','Pharmacie','Cinéma','Restaurant','Bibliothèque','Plage','Camping','Pique-nique','Barbecue',
         'Pizza','Raclette','Crêpe','Croissant','Baguette','Fromage','Chocolat','Glace','Café','Thé',
-        'Smartphone','Chargeur','Écouteurs','Ordinateur','Clavier','Souris','Imprimante','Wi-Fi','Battery','Caméra',
+        'Smartphone','Chargeur','Écouteurs','Ordinateur','Clavier','Souris','Imprimante','Wi-Fi','Batterie','Caméra',
         'Médecin','Pompier','Boulanger','Cuisinier','Professeur','Plombier','Coiffeur','Facteur','Pilote','Photographe',
         'Chien','Chat','Lapin','Hamster','Poisson rouge','Tortue','Perruche','Poule','Cheval','Mouton',
         'Marteau','Tournevis','Perceuse','Échelle','Pinceau','Tondeuse','Arrosoir','Pelle','Râteau','Brouette',
@@ -546,16 +569,30 @@
       gastro: [
         'Raclette','Fondue','Tartiflette','Cassoulet','Pot-au-feu','Blanquette de veau','Bœuf bourguignon','Quiche lorraine','Gratin dauphinois','Ratatouille',
         'Croissant','Pain au chocolat','Brioche','Macaron','Éclair au chocolat','Tarte tatin','Crème brûlée','Mousse au chocolat','Cannelé','Profiterole',
-        'Camembert','Roquefort','Comté',' Brie','Chèvre chaud','Saucisson','Jambon cru','Paté en croûte','Rillettes','Foie gras',
-        'Mojito','Spritz','Piña colada','Sangria','Ti-punch','Kir royal','Caïpirinha',' Margarita','Gin tonic','Cidre brut',
+        'Camembert','Roquefort','Comté','Brie','Chèvre chaud','Saucisson','Jambon cru',
+        wordTag('Pâté en croûte', ['famille', 'ados', 'adultes']),
+        'Rillettes',
+        wordTag('Foie gras', ['famille', 'ados', 'adultes']),
+        wordTag('Mojito', ['adultes']),
+        wordTag('Spritz', ['adultes']),
+        wordTag('Piña colada', ['adultes']),
+        wordTag('Sangria', ['adultes']),
+        wordTag('Ti-punch', ['adultes']),
+        wordTag('Kir royal', ['adultes']),
+        wordTag('Caïpirinha', ['adultes']),
+        wordTag('Margarita', ['adultes']),
+        wordTag('Gin tonic', ['adultes']),
+        wordTag('Cidre brut', ['famille', 'ados', 'adultes']),
         'Tapas','Guacamole','Houmous','Tzatziki','Cacahuètes','Chips','Olives','Pistaches','Bretzel','Nachos',
-        'Sushi','Burger','Tacos','Paella',' Couscous',' Ramen','Pizza margherita','Lasagnes','Carbonara','Tiramisu',
-        'Huîtres','Crevettes','Moules frites','Plateau de fruits de mer','Saumon fumé','Caviar','Thon rouge','Aïoli','Bouillabaisse','Crêpe Suzette',
-        'Chantilly','Caramel beurre salé','Praline','Nougat','Calisson','Madeleine','Financier','Paris-Brest',' Mille-feuille','Île flottante'
+        'Sushi','Burger','Tacos','Paella','Couscous','Ramen','Pizza margherita','Lasagnes','Carbonara','Tiramisu',
+        'Huîtres','Crevettes','Moules frites','Plateau de fruits de mer','Saumon fumé',
+        wordTag('Caviar', ['famille', 'ados', 'adultes']),
+        'Thon rouge','Aïoli','Bouillabaisse','Crêpe Suzette',
+        'Chantilly','Caramel beurre salé','Praline','Nougat','Calisson','Madeleine','Financier','Paris-Brest','Mille-feuille','Île flottante'
       ],
       animaux: [
         'Lion','Tigre','Éléphant','Girafe','Zèbre','Hippopotame','Rhinocéros','Guépard','Panthère noire','Gorille',
-        'Chimpanzé','Orang-outan','Koala','Kangourou','Panda roux','Loutre','Castor','Hérisson','Taupe','Blireau',
+        'Chimpanzé','Orang-outan','Koala','Kangourou','Panda roux','Loutre','Castor','Hérisson','Taupe','Blaireau',
         'Aigle royal','Faucon','Hibou','Chouette','Flamant rose','Pélican','Toucan','Paon','Manchot','Pingouin',
         'Requin blanc','Raie manta','Méduse','Hippocampe','Pieuvre','Crabe','Homard','Étoile de mer','Tortue marine','Dauphin',
         'Caméléon','Iguane','Gecko','Crocodile','Alligator','Serpent à sonnette','Grenouille','Crapaud','Salamandre','Axolotl',
@@ -663,6 +700,36 @@
         [a[i], a[j]] = [a[j], a[i]];
       }
       return a;
+    }
+
+    function normalizeWordEntry(entry) {
+      if (typeof entry === 'string') {
+        return { text: entry, tags: ALL_CONTEXTS };
+      }
+      return {
+        text: entry.text,
+        tags: Array.isArray(entry.tags) && entry.tags.length > 0 ? entry.tags : ALL_CONTEXTS
+      };
+    }
+
+    function pickWordsForTheme(themeKey, count, context) {
+      const entries = (WORD_BANK[themeKey] || []).map(normalizeWordEntry);
+      const matching = shuffle(entries.filter(item => item.tags.includes(context)));
+
+      if (matching.length >= count) {
+        return matching.slice(0, count);
+      }
+
+      const used = new Set(matching.map(item => item.text));
+      const remaining = entries.filter(item => !used.has(item.text));
+      const fallbackOrder = context === 'enfants'
+        ? [
+            ...shuffle(remaining.filter(item => !item.tags.includes('adultes') || item.tags.length > 1)),
+            ...shuffle(remaining.filter(item => item.tags.includes('adultes') && item.tags.length === 1))
+          ]
+        : shuffle(remaining);
+
+      return [...matching, ...fallbackOrder].slice(0, count);
     }
 
     let audioCtx = null;
@@ -820,15 +887,19 @@
       const selected = [];
       if (config.themes.length === 1) {
         const t = config.themes[0];
-        shuffle(WORD_BANK[t]).slice(0, config.wordCount).forEach(w => {
-          selected.push({ text: w, theme: THEME_META[t].label });
+        pickWordsForTheme(t, config.wordCount, config.context).forEach(entry => {
+          selected.push({ text: entry.text, theme: THEME_META[t].label });
         });
       } else {
         const [t1, t2] = config.themes;
         const half1 = Math.ceil(config.wordCount / 2);
         const half2 = Math.floor(config.wordCount / 2);
-        shuffle(WORD_BANK[t1]).slice(0, half1).forEach(w => selected.push({ text: w, theme: THEME_META[t1].label }));
-        shuffle(WORD_BANK[t2]).slice(0, half2).forEach(w => selected.push({ text: w, theme: THEME_META[t2].label }));
+        pickWordsForTheme(t1, half1, config.context).forEach(entry => {
+          selected.push({ text: entry.text, theme: THEME_META[t1].label });
+        });
+        pickWordsForTheme(t2, half2, config.context).forEach(entry => {
+          selected.push({ text: entry.text, theme: THEME_META[t2].label });
+        });
       }
       state.allCards = shuffle(selected);
       state.deck = [...state.allCards];
