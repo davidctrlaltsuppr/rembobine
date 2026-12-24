@@ -69,6 +69,25 @@
     @keyframes arrivee{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
     @keyframes sonne{20%{transform:rotate(-14deg)}40%{transform:rotate(11deg)}60%{transform:rotate(-7deg)}80%{transform:rotate(4deg)}}
     @media (prefers-reduced-motion:reduce){#screen-turn-end,#screen-turn-end .text-3xl,#screen-round-end,#screen-round-intro,.countdown-pop{animation:none!important}}
+    /* Palmarès : podium de cassettes */
+    #podium{display:flex;justify-content:center;align-items:flex-end;gap:6px}
+    .marche{flex:1;max-width:9rem;min-width:0;display:flex;flex-direction:column;animation:monte .55s cubic-bezier(.2,1.2,.4,1) both;animation-delay:var(--d)}
+    .etiquette{background:var(--papier);color:var(--nuit);border-top:8px solid var(--c);border-radius:4px;padding:.4rem .25rem;margin-bottom:6px;font-weight:900;font-size:.75rem;line-height:1.15;overflow-wrap:anywhere}
+    .etiquette span{display:block;font:1.3rem VT323,monospace}
+    .etiquette small{display:block;color:var(--violet);font-size:.7rem}
+    .cassette{height:46px;margin-top:3px;border-radius:5px;background:#0d0a12;border:2px solid #4A3668;border-left:8px solid var(--c);display:flex;align-items:center;justify-content:center;gap:14px}
+    .cassette i{width:18px;height:18px;border-radius:50%;border:4px dotted var(--papier);opacity:.55}
+    .cassette b{font:1.8rem VT323,monospace;color:var(--jaune);min-width:1ch}
+    .generique{display:flex;align-items:baseline;gap:.5rem;font-weight:700;animation:monte .4s ease-out both;animation-delay:var(--d)}
+    .generique .nom{min-width:0;overflow-wrap:anywhere}
+    .generique .points{flex:1;min-width:1rem;border-bottom:2px dotted #4A3668}
+    #confettis{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:30}
+    #confettis i{position:absolute;top:-16px;width:8px;height:14px;opacity:0;animation:chute 2s linear forwards}
+    @keyframes monte{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+    @keyframes chute{0%{opacity:1;transform:none}100%{opacity:0;transform:translateY(100vh) rotate(600deg)}}
+    #screen-gameover.passe .marche,#screen-gameover.passe .generique{animation:none}
+    #screen-gameover.passe #confettis{display:none}
+    @media (prefers-reduced-motion:reduce){.marche,.generique{animation:none!important}#confettis{display:none}}
   </style>
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
@@ -413,15 +432,19 @@
       </button>
     </section>
 
-    <!-- ECRAN 6 : FIN DE PARTIE -->
+    <!-- ECRAN 6 : PALMARES -->
     <section id="screen-gameover" class="hidden flex-1 flex flex-col justify-between gap-4 text-center">
-      <div class="space-y-1 shrink-0">
-        <div class="text-5xl">🏆</div>
-        <h2 class="text-2xl font-black text-white">Fin de la partie !</h2>
+      <div class="space-y-2 shrink-0">
+        <h2 class="text-2xl font-black text-white">Vidéoclub : le palmarès</h2>
         <p id="winner-text" class="text-emerald-400 font-bold text-lg leading-snug"></p>
       </div>
 
-      <div id="final-scores" class="space-y-2 text-left flex-1 flex flex-col justify-center"></div>
+      <div class="flex-1 flex flex-col justify-center gap-4">
+        <div id="podium"></div>
+        <div id="final-scores" class="space-y-2 text-left"></div>
+      </div>
+
+      <div id="confettis" aria-hidden="true"></div>
 
       <button id="btn-restart-all" class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 font-bold text-white transition shrink-0">
         Rejouer une partie
@@ -702,6 +725,18 @@
       ]
     };
 
+    // Contexte « Enfants » : liste dédiée, au moins 30 mots par thème
+    const KIDS_BANK = {
+      pop: 'Mickey,Le Roi Lion,Shrek,Nemo,Toy Story,La Reine des Neiges,Buzz l’Éclair,Pikachu,Mario,Sonic,Totoro,Spider-Man,Batman,Superman,Hulk,Astérix,Obélix,Tintin,Bob l’Éponge,Dora,Scooby-Doo,Les Schtroumpfs,Winnie l’Ourson,Les Minions,Cendrillon,Blanche-Neige,Aladdin,Vaiana,Raiponce,Peter Pan,Pinocchio,Dumbo,Bambi,Zootopie'.split(','),
+      sport: 'Football,Rugby,Tennis,Basket,Handball,Natation,Vélo,Judo,Ski,Patinage,Golf,Badminton,Ping-pong,Escalade,Surf,Skateboard,Trottinette,Équitation,Gymnastique,Karaté,Danse,Course à pied,Saut en longueur,Pétanque,Ballon,Raquette,Sifflet,Arbitre,Gardien de but,Médaille d’or,Coupe,Piscine,Stade,Plongeon'.split(','),
+      culture: 'Tour Eiffel,Pyramide,Château fort,Dinosaure,T-Rex,Volcan,Arc-en-ciel,Lune,Soleil,Étoile filante,Planète,Fusée,Astronaute,Robot,Pirate,Chevalier,Princesse,Roi,Momie,Dragon,Sirène,Igloo,Désert,Océan,Montagne,Île,Forêt,Guitare,Piano,Tambour,Livre,Boussole,Trésor,Drapeau'.split(','),
+      quotidien: 'Brosse à dents,Parapluie,Lunettes,Clés,Sac à dos,Oreiller,Réveil,Miroir,Ciseaux,Colle,Cartable,Crayon,Gomme,Trottoir,Feu rouge,Ascenseur,Boulangerie,École,Plage,Pique-nique,Pompier,Médecin,Boulanger,Maîtresse,Facteur,Téléphone,Télévision,Aspirateur,Baignoire,Lit,Chaussette,Bonnet,Pyjama,Bottes'.split(','),
+      gastro: 'Pizza,Crêpe,Gaufre,Glace,Chocolat,Croissant,Pain au chocolat,Baguette,Brioche,Bonbon,Sucette,Gâteau d’anniversaire,Compote,Yaourt,Fromage,Jambon,Pâtes,Frites,Hamburger,Soupe,Carotte,Tomate,Brocoli,Banane,Pomme,Fraise,Orange,Pastèque,Œuf,Miel,Confiture,Lait,Jus de fruit,Céréales'.split(','),
+      animaux: 'Lion,Tigre,Éléphant,Girafe,Zèbre,Singe,Ours,Loup,Renard,Lapin,Chien,Chat,Cheval,Vache,Cochon,Mouton,Poule,Canard,Grenouille,Tortue,Crocodile,Serpent,Dauphin,Baleine,Requin,Pieuvre,Crabe,Pingouin,Hibou,Papillon,Coccinelle,Abeille,Escargot,Araignée'.split(','),
+      jeux: 'Lego,Playmobil,Barbie,Poupée,Doudou,Toupie,Yo-yo,Billes,Ballon,Cerf-volant,Puzzle,Uno,Dobble,Dominos,Petits chevaux,Puissance 4,Cache-cache,Marelle,Colin-maillard,1-2-3 soleil,Corde à sauter,Toboggan,Balançoire,Trampoline,Pâte à modeler,Kapla,Peluche,Dînette,Petit train,Voiture télécommandée,Mario Kart,Console,Château gonflable,Déguisement'.split(','),
+      voyages: 'Avion,Train,Bateau,Voiture,Bus,Métro,Hélicoptère,Montgolfière,Fusée,Vélo,Camping-car,Tente,Camping,Plage,Montagne,Île déserte,Valise,Passeport,Carte,Aéroport,Gare,Port,Phare,Hôtel,Piscine,Parc d’attractions,Zoo,Ferme,Tour Eiffel,Pyramide,Château,Désert,Forêt,Volcan'.split(',')
+    };
+
     const ROUNDS = [
       {
         id: 1,
@@ -797,15 +832,18 @@
         : ['famille', 'ados', 'adultes'];
     }
 
-    function isNicheOnly(tags, allowedContext) {
-      return tags.every(tag => tag !== allowedContext) && !tags.includes('famille');
-    }
+    function pickWordsForTheme(themeKey, count, context, taken = new Set()) {
+      // « taken » évite de tirer deux fois le même mot avec 2 thèmes
+      if (context === 'enfants') {
+        return shuffle((KIDS_BANK[themeKey] || []).filter(text => !taken.has(text)))
+          .slice(0, count)
+          .map(text => ({ text }));
+      }
 
-    function pickWordsForTheme(themeKey, count, context) {
       const normalized = (WORD_BANK[themeKey] || []).map(entry => ({
         text: typeof entry === 'string' ? entry : entry.text,
         tags: getEntryTags(entry)
-      }));
+      })).filter(item => !taken.has(item.text));
 
       if (context === 'famille') {
         // Garde-fou intergénérationnel strict : uniquement des mots compatibles "famille"
@@ -829,14 +867,7 @@
       const used = new Set(matching.map(item => item.text));
       const remaining = normalized.filter(item => !used.has(item.text));
 
-      const fallbackOrder = context === 'enfants'
-        ? [
-            ...shuffle(remaining.filter(item => item.tags.includes('famille') && !item.tags.includes('adultes'))),
-            ...shuffle(remaining.filter(item => !item.tags.includes('adultes') && !isNicheOnly(item.tags, 'enfants')))
-          ]
-        : shuffle(remaining);
-
-      return [...matching, ...fallbackOrder].slice(0, count);
+      return [...matching, ...shuffle(remaining)].slice(0, count);
     }
 
     let audioCtx = null;
@@ -1004,7 +1035,7 @@
         pickWordsForTheme(t1, half1, config.context).forEach(entry => {
           selected.push({ text: entry.text, theme: THEME_META[t1].label });
         });
-        pickWordsForTheme(t2, half2, config.context).forEach(entry => {
+        pickWordsForTheme(t2, half2, config.context, new Set(selected.map(c => c.text))).forEach(entry => {
           selected.push({ text: entry.text, theme: THEME_META[t2].label });
         });
       }
@@ -1348,12 +1379,57 @@
         renderRoundEndScreen(state.pendingRoundEnd);
         showScreen('screen-round-end');
       } else {
-        const sorted = [...state.teams].sort((a, b) => b.score - a.score);
-        $('winner-text').textContent = `Victoire : ${sorted[0].name} (${sorted[0].score} pts)`;
-        renderScoreList($('final-scores'), true);
+        renderPodium();
         showScreen('screen-gameover');
       }
     }
+
+    function renderPodium() {
+      const sorted = [...state.teams].sort((a, b) => b.score - a.score);
+      // Même score = même rang (1, 1, 3…)
+      const ranked = sorted.map(team => ({
+        team,
+        rank: 1 + sorted.filter(t => t.score > team.score).length,
+        tie: sorted.filter(t => t.score === team.score).length > 1
+      }));
+
+      const winners = ranked.filter(r => r.rank === 1).map(r => r.team.name);
+      $('winner-text').textContent = winners.length > 1
+        ? `Égalité en tête : ${winners.join(' et ')}`
+        : `Victoire : ${winners[0]}`;
+
+      // Ordre à l'écran : 2e, 1er, 3e (à deux équipes : 1er, 2e)
+      const top = ranked.slice(0, 3);
+      const columns = top.length === 3 ? [top[1], top[0], top[2]] : top;
+      const delay = rank => ({ 3: 0.2, 2: 0.9, 1: 2 })[rank];
+
+      $('podium').innerHTML = columns.map(({ team, rank, tie }) => `
+        <div class="marche" style="--c:${team.color.bg};--d:${delay(rank)}s">
+          <div class="etiquette">${team.name}<span>${team.score} pts</span>${tie ? '<small>ex æquo</small>' : ''}</div>
+          ${Array.from({ length: 4 - rank }, (_, i) => `<div class="cassette"><i></i><b>${i === 0 ? rank : ''}</b><i></i></div>`).join('')}
+        </div>
+      `).join('');
+
+      $('final-scores').innerHTML = ranked.slice(3).map(({ team, rank, tie }) => `
+        <div class="generique" style="--d:0s">
+          <span>${rank}.</span>
+          <span class="w-3 h-3 rounded-full shrink-0" style="background:${team.color.bg}"></span>
+          <span class="nom">${team.name}${tie ? ' (ex æquo)' : ''}</span>
+          <span class="points"></span>
+          <span class="whitespace-nowrap">${team.score} pts</span>
+        </div>
+      `).join('');
+
+      const colors = ['var(--turq)', 'var(--rose)', 'var(--jaune)'];
+      $('confettis').innerHTML = Array.from({ length: 45 }, (_, i) =>
+        `<i style="left:${Math.random() * 100}%;background:${colors[i % 3]};animation-delay:${2.2 + Math.random()}s"></i>`
+      ).join('');
+
+      $('screen-gameover').classList.remove('passe');
+    }
+
+    // Toucher l'écran passe la révélation
+    $('screen-gameover').addEventListener('click', () => $('screen-gameover').classList.add('passe'));
 
     function renderScoreList(container, sortDesc = false) {
       const list = sortDesc ? [...state.teams].sort((a, b) => b.score - a.score) : state.teams;
