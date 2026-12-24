@@ -7,7 +7,6 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Rembobine !" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -34,17 +33,17 @@
     :root{--nuit:#17121F;--turq:#00B3AD;--violet:#7B3FA0;--rose:#FF3E9A;--jaune:#FFE14D;--papier:#FFF6E0}
     body{background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 4px),var(--nuit);font-family:Nunito,system-ui,sans-serif}
     header{background:var(--nuit)!important;border-bottom:6px solid transparent!important;border-image:linear-gradient(90deg,var(--turq) 33%,var(--violet) 33% 66%,var(--rose) 66%) 1}
-    h1,h2,#ready-team-name,#btn-go-turn,#btn-found,#btn-skip,#winner-text,#round-intro-number,#round-intro-title{font-family:'Rubik Mono One',Nunito,sans-serif;font-weight:400!important}
+    h1,h2,#btn-found,#btn-skip,#winner-text,#round-intro-number,#round-intro-title{font-family:'Rubik Mono One',Nunito,sans-serif;font-weight:400!important}
     h1{color:var(--jaune)!important;text-shadow:2px 2px 0 var(--rose)}
     h2{font-size:1.15rem!important;text-shadow:2px 2px 0 var(--violet)}
     .bg-slate-900{background-color:#241B33!important}
     .border-slate-700,.border-slate-800{border-color:#4A3668!important}
     .bg-indigo-600{background-color:var(--violet)!important;border-color:var(--jaune)!important}
     .text-indigo-300,.text-indigo-400{color:var(--jaune)!important}
-    #btn-to-teams,#btn-go-turn,#btn-next-team,#btn-restart-all,#btn-start-game,#btn-round-end-next,#btn-round-intro-go{border-radius:8px;box-shadow:0 5px 0 var(--rose)}
+    #btn-to-teams,#btn-next-team,#btn-restart-all,#btn-start-game,#btn-round-end-next,#btn-round-intro-go{border-radius:8px;box-shadow:0 5px 0 var(--rose)}
     /* Étiquette de cassette pour la manche */
-    #ready-round-badge{background:var(--papier)!important;color:var(--nuit)!important;border:0;border-top:8px solid var(--rose);border-radius:4px;font-family:VT323,monospace;font-size:1.4rem;transform:rotate(-1.5deg)}
-    #play-timer,#ready-time-left,#play-deck-count,#play-round-short,#round-intro-number,#countdown-number,#round-intro-time{font-family:VT323,monospace}
+    #turn-end-round-badge{background:var(--papier)!important;color:var(--nuit)!important;border:0;border-top:8px solid var(--rose);border-radius:4px;font-family:VT323,monospace;font-size:1.4rem;transform:rotate(-1.5deg)}
+    #play-timer,#play-deck-count,#play-round-short,#round-intro-number,#countdown-number,#round-intro-time,#turn-end-cards-left,#turn-end-time-left{font-family:VT323,monospace}
     #play-timer{font-size:2.6rem;line-height:1}
     #screen-play::before{content:"▶ PLAY";font:1.5rem VT323,monospace;color:var(--turq)}
     /* Carte = cassette, mot écrit sur l'étiquette */
@@ -56,7 +55,7 @@
     #btn-found{background:var(--turq)!important;box-shadow:0 6px 0 #00615e}
     #btn-skip:active,#btn-found:active{transform:translateY(4px);box-shadow:none}
     /* Anti-débordement noms longs */
-    #ready-team-name,#round-intro-starter,#play-team-name,#winner-text{overflow-wrap:anywhere}
+    #turn-end-next-team,#round-intro-starter,#play-team-name,#winner-text{overflow-wrap:anywhere}
     /* Pré-départ */
     .countdown-pop{animation:countdownPop .45s cubic-bezier(.2,1.2,.4,1)}
     @keyframes countdownPop{
@@ -65,10 +64,10 @@
     }
     /* Fin du chrono : arrivée en douceur */
     #screen-turn-end:not(.hidden),#screen-round-end:not(.hidden),#screen-round-intro:not(.hidden){animation:arrivee .45s ease-out}
-    #screen-turn-end:not(.hidden) .text-4xl{animation:sonne .9s ease-in-out .2s 1}
+    #screen-turn-end:not(.hidden) .text-3xl{animation:sonne .9s ease-in-out .2s 1}
     @keyframes arrivee{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
     @keyframes sonne{20%{transform:rotate(-14deg)}40%{transform:rotate(11deg)}60%{transform:rotate(-7deg)}80%{transform:rotate(4deg)}}
-    @media (prefers-reduced-motion:reduce){#screen-turn-end,#screen-turn-end .text-4xl,#screen-round-end,#screen-round-intro,.countdown-pop{animation:none!important}}
+    @media (prefers-reduced-motion:reduce){#screen-turn-end,#screen-turn-end .text-3xl,#screen-round-end,#screen-round-intro,.countdown-pop{animation:none!important}}
   </style>
   <link rel="icon" href="./icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
@@ -280,47 +279,6 @@
       </button>
     </section>
 
-    <!-- ECRAN 3 : PASSEZ LE TELEPHONE (ENTRE DEUX EQUIPES EN COURS DE MANCHE) -->
-    <section id="screen-ready" class="hidden flex-1 flex flex-col justify-between gap-4 text-center">
-      <div class="space-y-2 shrink-0 pt-1">
-        <div id="ready-round-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-          Manche 1 / 3 • Description libre
-        </div>
-        <p class="text-xs uppercase tracking-widest text-amber-300 font-extrabold pt-1">
-          📱 Passez le téléphone
-        </p>
-      </div>
-
-      <div class="flex-1 flex flex-col justify-between gap-4 py-1">
-        <div class="p-5 rounded-3xl bg-slate-900 border border-slate-800 space-y-1">
-          <div class="text-[11px] uppercase tracking-widest text-slate-400 font-semibold">Au tour de</div>
-          <div id="ready-team-name" class="text-2xl font-extrabold leading-tight break-words">Équipe</div>
-        </div>
-
-        <div class="flex-1 flex flex-col items-center justify-center p-6 rounded-3xl bg-slate-900 border border-slate-800 shadow-xl space-y-2">
-          <span class="text-xs uppercase tracking-widest text-indigo-300 font-bold">Règle de la manche</span>
-          <p id="ready-round-rule" class="text-2xl font-extrabold text-white leading-snug">
-            Parle librement sans dire le mot ni sa racine.
-          </p>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3 shrink-0">
-          <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800">
-            <div class="text-[11px] text-slate-400">Cartes restantes</div>
-            <div id="ready-cards-left" class="text-lg font-extrabold text-white">30</div>
-          </div>
-          <div class="p-3 rounded-2xl bg-slate-900 border border-slate-800">
-            <div class="text-[11px] text-slate-400">Chrono</div>
-            <div id="ready-time-left" class="text-lg font-extrabold text-white">40s</div>
-          </div>
-        </div>
-      </div>
-
-      <button id="btn-go-turn" class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] font-extrabold text-lg text-white shadow-lg shadow-indigo-900/50 transition shrink-0">
-        C'EST PARTI !
-      </button>
-    </section>
-
     <!-- PRE-DEPART : COMPTE A REBOURS 3, 2, 1 -->
     <section id="screen-countdown" class="hidden flex-1 flex flex-col items-center justify-center text-center">
       <div id="countdown-banner" class="w-full flex-1 rounded-3xl p-6 flex flex-col items-center justify-between border-4 border-slate-950 shadow-2xl transition-colors">
@@ -395,31 +353,62 @@
       </div>
     </section>
 
-    <!-- ECRAN 5 : FIN DE TOUR / ARBITRAGE -->
-    <section id="screen-turn-end" class="hidden flex-1 flex flex-col justify-between gap-4 text-center">
-      <div class="space-y-1 shrink-0">
-        <div class="text-4xl">⏰</div>
-        <h2 class="text-2xl font-black text-white">Temps écoulé !</h2>
-        <p id="turn-end-summary" class="text-sm text-slate-400">+4 cartes trouvées ce tour</p>
+    <!-- ECRAN 5 FUSIONNE : FIN DE TOUR + ARBITRAGE + PASSEZ LE TELEPHONE -->
+    <section id="screen-turn-end" class="hidden flex-1 flex flex-col justify-between gap-3">
+      <div class="text-center space-y-1 shrink-0">
+        <div id="turn-end-round-badge" class="inline-block px-3.5 py-0.5 rounded-full text-xs font-bold">
+          Manche 1 / 3 • Description libre
+        </div>
+        <div class="flex items-center justify-center gap-2 pt-1">
+          <span class="text-3xl">⏰</span>
+          <h2 class="text-2xl font-black text-white">Temps écoulé !</h2>
+        </div>
+        <p id="turn-end-summary" class="text-sm text-slate-300 font-semibold">+4 cartes trouvées ce tour</p>
       </div>
 
-      <div class="space-y-3 flex-1 flex flex-col justify-center">
-        <div id="last-second-box" class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2">
-          <p class="text-xs text-amber-300 font-semibold">Arbitrage de dernière seconde</p>
-          <p class="text-sm text-slate-200">Dernière carte affichée : <strong id="last-second-word" class="text-white"></strong></p>
+      <div class="flex-1 flex flex-col justify-between gap-3">
+        <!-- Arbitrage -->
+        <div id="last-second-box" class="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/40 text-center space-y-2">
+          <p class="text-[11px] uppercase tracking-wider text-amber-300 font-extrabold">Arbitrage de dernière seconde</p>
+          <p class="text-sm text-slate-200">Dernière carte : <strong id="last-second-word" class="text-white"></strong></p>
           <button id="btn-validate-last" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">
             Il l'a dit juste avant le bip ! (+1)
           </button>
         </div>
 
-        <div class="space-y-2 text-left">
-          <h3 class="text-xs uppercase tracking-wider text-slate-400 font-bold">Scores actuels</h3>
-          <div id="turn-end-scores" class="space-y-2"></div>
+        <!-- Scores compacts -->
+        <div class="space-y-1.5">
+          <h3 class="text-[11px] uppercase tracking-wider text-slate-400 font-bold px-1">Scores actuels</h3>
+          <div id="turn-end-scores" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Bloc relai équipe suivante -->
+        <div class="p-4 rounded-2xl bg-slate-900 border-2 border-indigo-400/50 space-y-2.5 text-center">
+          <p class="text-[11px] uppercase tracking-widest text-amber-300 font-extrabold">
+            📱 Passez le téléphone
+          </p>
+          <div class="space-y-0.5">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Au tour de</div>
+            <div id="turn-end-next-team" class="text-2xl font-black leading-tight">Équipe</div>
+          </div>
+          <p id="turn-end-next-rule" class="text-xs text-slate-200 bg-slate-950/60 rounded-xl px-3 py-2 border border-slate-800">
+            Parle librement sans dire le mot ni sa racine.
+          </p>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="p-2 rounded-xl bg-slate-950/60 border border-slate-800">
+              <span class="text-slate-400">Cartes :</span>
+              <strong id="turn-end-cards-left" class="text-white ml-1">30</strong>
+            </div>
+            <div class="p-2 rounded-xl bg-slate-950/60 border border-slate-800">
+              <span class="text-slate-400">Chrono :</span>
+              <strong id="turn-end-time-left" class="text-white ml-1">40s</strong>
+            </div>
+          </div>
         </div>
       </div>
 
-      <button id="btn-next-team" class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 font-bold text-white transition shrink-0">
-        Passer à l'équipe suivante →
+      <button id="btn-next-team" class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 active:scale-[0.98] font-extrabold text-base text-white transition shrink-0">
+        Passer à l'équipe suivante (3-2-1) →
       </button>
     </section>
 
@@ -685,7 +674,7 @@
     function showScreen(id) {
       [
         'screen-setup','screen-teams','screen-round-end','screen-round-intro',
-        'screen-ready','screen-countdown','screen-play','screen-turn-end','screen-gameover'
+        'screen-countdown','screen-play','screen-turn-end','screen-gameover'
       ].forEach(s => {
         $(s).classList.toggle('hidden', s !== id);
       });
@@ -950,22 +939,6 @@
 
     $('btn-round-intro-go').addEventListener('click', startCountdown);
 
-    function prepareReadyScreen() {
-      const round = ROUNDS[state.roundIndex];
-      const team = state.teams[state.activeTeamIndex];
-      $('ready-round-badge').textContent = round.label;
-      $('ready-round-rule').textContent = round.rule;
-      $('ready-team-name').textContent = team.name;
-      $('ready-team-name').style.color = team.color.text;
-      $('ready-cards-left').textContent = state.deck.length;
-      $('ready-time-left').textContent = team.bonus
-        ? `${Math.ceil(state.timerRemaining)}s (dont ${team.bonus}s de bonus)`
-        : `${Math.ceil(state.timerRemaining)}s`;
-      showScreen('screen-ready');
-    }
-
-    $('btn-go-turn').addEventListener('click', startCountdown);
-
     function startCountdown() {
       stopTimers();
       try { getAudio(); } catch (e) {}
@@ -1125,6 +1098,22 @@
       updatePlayUI();
     });
 
+    function renderTurnEndNextTeamInfo() {
+      const round = ROUNDS[state.roundIndex];
+      const nextIdx = (state.activeTeamIndex + 1) % state.teams.length;
+      const nextTeam = state.teams[nextIdx];
+      const nextTime = config.turnTime + nextTeam.bonus;
+
+      $('turn-end-round-badge').textContent = round.label;
+      $('turn-end-next-team').textContent = nextTeam.name;
+      $('turn-end-next-team').style.color = nextTeam.color.text;
+      $('turn-end-next-rule').textContent = round.rule;
+      $('turn-end-cards-left').textContent = state.deck.length;
+      $('turn-end-time-left').textContent = nextTeam.bonus
+        ? `${Math.ceil(nextTime)}s (+${nextTeam.bonus}s)`
+        : `${Math.ceil(nextTime)}s`;
+    }
+
     function endTurn(timeUp) {
       $('turn-end-summary').textContent = `+${state.turnFoundCount} carte${state.turnFoundCount > 1 ? 's' : ''} trouvée${state.turnFoundCount > 1 ? 's' : ''} ce tour`;
       if (timeUp && state.deck.length > 0 && state.lastShownCard) {
@@ -1138,6 +1127,7 @@
         $('last-second-box').classList.add('hidden');
       }
       renderScoreList($('turn-end-scores'));
+      renderTurnEndNextTeamInfo();
       showScreen('screen-turn-end');
     }
 
@@ -1152,6 +1142,7 @@
       $('btn-validate-last').textContent = 'Validé ! ✓';
       $('turn-end-summary').textContent = `+${state.turnFoundCount} carte${state.turnFoundCount > 1 ? 's' : ''} trouvée${state.turnFoundCount > 1 ? 's' : ''} ce tour`;
       renderScoreList($('turn-end-scores'));
+      renderTurnEndNextTeamInfo();
 
       if (state.pendingRoundEnd) {
         state.pendingRoundEnd.gains[state.activeTeamIndex] =
@@ -1176,7 +1167,7 @@
 
     $('btn-next-team').addEventListener('click', () => {
       passToNextTeam();
-      prepareReadyScreen();
+      startCountdown();
     });
 
     function renderRoundEndScreen(summary) {
@@ -1249,7 +1240,7 @@
     function renderScoreList(container, sortDesc = false) {
       const list = sortDesc ? [...state.teams].sort((a, b) => b.score - a.score) : state.teams;
       container.innerHTML = list.map(t => `
-        <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-900 border border-slate-800">
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-900 border border-slate-800">
           <div class="flex items-center gap-2.5 min-w-0">
             <span class="w-3 h-3 rounded-full shrink-0" style="background:${t.color.bg}"></span>
             <span class="font-bold text-white leading-tight break-words min-w-0">${t.name}</span>
