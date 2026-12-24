@@ -7,6 +7,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Rembobine !" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -431,7 +432,6 @@
 
   <script>
     const BONUS_MAX_SECONDS = 10;
-    const ALL_CONTEXTS = ['enfants', 'famille', 'ados', 'adultes'];
 
     const TEAM_COLORS = [
       { bg: '#6366f1', text: '#818cf8' },
@@ -488,26 +488,48 @@
 
     const WORD_BANK = {
       pop: [
-        'Star Wars','Harry Potter','Le Roi Lion','Batman','Spider-Man','Titanic','Avatar','Matrix','Jurassic Park','Shrek',
-        'Dark Vador','Yoda','Gandalf','Pikachu','Mario','Zelda','Minecraft','Fortnite','Pokémon','Stranger Things',
-        'Friends',
+        'Harry Potter','Le Roi Lion','Batman','Spider-Man','Titanic','Avatar','Jurassic Park','Shrek',
+        'Dark Vador','Yoda','Gandalf',
+        wordTag('Pikachu', ['enfants', 'famille', 'ados']),
+        wordTag('Mario', ['enfants', 'famille', 'ados', 'adultes']),
+        wordTag('Zelda', ['famille', 'ados', 'adultes']),
+        wordTag('Minecraft', ['enfants', 'famille', 'ados']),
+        wordTag('Fortnite', ['ados']),
+        wordTag('Pokémon', ['enfants', 'famille', 'ados']),
+        wordTag('Stranger Things', ['ados', 'adultes']),
+        wordTag('Friends', ['famille', 'ados', 'adultes']),
         wordTag('Game of Thrones', ['ados', 'adultes']),
         wordTag('Breaking Bad', ['adultes']),
         wordTag('La Casa de Papel', ['ados', 'adultes']),
         wordTag('Squid Game', ['ados', 'adultes']),
-        'Astérix','Obélix','Tintin','Mickey','Iron Man',
-        'Thor','Hulk',
+        'Astérix','Obélix','Tintin','Mickey',
+        wordTag('Iron Man', ['enfants', 'famille', 'ados', 'adultes']),
+        wordTag('Thor', ['enfants', 'famille', 'ados', 'adultes']),
+        wordTag('Hulk', ['enfants', 'famille', 'ados', 'adultes']),
         wordTag('Joker', ['famille', 'ados', 'adultes']),
         'Jack Sparrow','James Bond','Indiana Jones',
         wordTag('Terminator', ['famille', 'ados', 'adultes']),
         wordTag('Alien', ['ados', 'adultes']),
         'E.T.',
         wordTag('Shining', ['adultes']),
-        'Forrest Gump','Gladiator','Inception','Interstellar','Ratatouille','Toy Story','Vice-Versa','La Reine des Neiges','Nemo','Buzz l’Éclair',
-        'Sonic','Pac-Man','Tetris',
-        wordTag('GTA', ['ados', 'adultes']),
-        'Sims','Among Us','Dora','Scooby-Doo','Bob l’Éponge','Les Simpson',
-        'Naruto','One Piece','Dragon Ball','Goku','Totoro','Sherlock Holmes','Lupin','Kaamelott','Intouchables','Le Fabuleux Destin d’Amélie Poulain',
+        'Forrest Gump','Gladiator',
+        wordTag('Inception', ['ados', 'adultes']),
+        wordTag('Interstellar', ['ados', 'adultes']),
+        'Ratatouille','Toy Story','Vice-Versa','La Reine des Neiges','Nemo','Buzz l’Éclair',
+        wordTag('Sonic', ['enfants', 'famille', 'ados']),
+        'Pac-Man','Tetris',
+        wordTag('GTA', ['adultes']),
+        wordTag('Sims', ['ados', 'adultes']),
+        wordTag('Among Us', ['enfants', 'ados']),
+        'Dora','Scooby-Doo','Bob l’Éponge','Les Simpson',
+        wordTag('Naruto', ['ados', 'adultes']),
+        wordTag('One Piece', ['ados', 'adultes']),
+        wordTag('Dragon Ball', ['famille', 'ados', 'adultes']),
+        wordTag('Totoro', ['enfants', 'famille', 'ados']),
+        'Sherlock Holmes',
+        wordTag('Lupin', ['famille', 'ados', 'adultes']),
+        wordTag('Kaamelott', ['famille', 'ados', 'adultes']),
+        'Intouchables','Le Fabuleux Destin d’Amélie Poulain',
         'Bienvenue chez les Ch’tis','La Grande Vadrouille','Les Bronzés','OSS 117',
         wordTag('Le Cinquième Élément', ['famille', 'ados', 'adultes']),
         wordTag('Léon', ['ados', 'adultes']),
@@ -516,37 +538,61 @@
         wordTag('Django Unchained', ['adultes']),
         'Rocky',
         wordTag('Rambo', ['famille', 'ados', 'adultes']),
-        'Karaté Kid','Back to the Future','DeLorean','Ghostbusters','Gremlins','Les Goonies','Beetlejuice','Edward aux mains d’argent','Charlie et la Chocolaterie',
-        'Willy Wonka','Mary Poppins','Cendrillon','Raiponce','Vaiana','Encanto','Coco','Zootopie','Kung Fu Panda','Dragons'
+        'Ghostbusters','Gremlins','Charlie et la Chocolaterie',
+        'Mary Poppins','Cendrillon','Raiponce','Vaiana','Encanto','Coco','Zootopie','Kung Fu Panda','Dragons'
       ],
       sport: [
         'Football','Rugby','Tennis','Basket','Handball','Volley','Natation','Athlétisme','Cyclisme','Judo',
         'Boxe','Escrime','Aviron','Voile','Ski','Snowboard','Patinage','Golf','Badminton','Ping-pong',
-        'Escalade','Surf','Skateboard','Formule 1','MotoGP','Marathon','Sprint','Saut en hauteur','Perche','Lancer de javelot',
-        'Décathlon','Triathlon','Pétanque','Tir à l’arc','Équitation','Gymnastique','Haltérophilie','Karaté','Taekwondo','Lutte',
-        'Zidane','Mbappé','Messi','Ronaldo','Jordan','LeBron James','Federer','Nadal','Djokovic','Serena Williams',
-        'Teddy Riner','Tony Parker','Antoine Dupont','Usain Bolt','Michael Phelps','Simone Biles','Léon Marchand','Tour de France','Roland-Garros','Jeux Olympiques',
-        'Coupe du Monde','Wimbledon','NBA','Super Bowl','Haka','Essai','Pénalty','Corner','Hors-jeu','Smash',
-        'Service','Dunk','Trois points','Plongeon','Relais','Chronomètre','Podium','Médaille d’or','Arbitre','Carton rouge',
-        'Carton jaune','Prolongations','Tir au but','Coup franc','Mêlée','Touche','Drop','Transformation','Raquette','Ballon d’or',
-        'Stade','Vélodrome','Piscine','Ring','Tatami','Green','Piste','Vestiaire','Supporter','Échauffement'
+        'Escalade','Surf',
+        wordTag('Skateboard', ['enfants', 'famille', 'ados']),
+        'Formule 1',
+        wordTag('MotoGP', ['famille', 'ados', 'adultes']),
+        'Marathon','Sprint','Saut en hauteur','Perche',
+        wordTag('Lancer de javelot', ['famille', 'ados', 'adultes']),
+        wordTag('Décathlon', ['famille', 'ados', 'adultes']),
+        'Triathlon','Pétanque','Tir à l’arc','Équitation','Gymnastique',
+        wordTag('Haltérophilie', ['famille', 'ados', 'adultes']),
+        'Karaté',
+        wordTag('Taekwondo', ['ados', 'adultes']),
+        'Lutte',
+        'Zidane','Mbappé','Messi','Ronaldo','Jordan',
+        wordTag('LeBron James', ['ados', 'adultes']),
+        'Federer','Nadal',
+        wordTag('Djokovic', ['famille', 'ados', 'adultes']),
+        'Serena Williams','Teddy Riner','Tony Parker',
+        wordTag('Antoine Dupont', ['famille', 'ados', 'adultes']),
+        'Usain Bolt','Michael Phelps','Simone Biles',
+        wordTag('Léon Marchand', ['famille', 'ados', 'adultes']),
+        'Tour de France','Roland-Garros','Jeux Olympiques','Coupe du Monde','Wimbledon',
+        wordTag('NBA', ['famille', 'ados', 'adultes']),
+        wordTag('Super Bowl', ['ados', 'adultes']),
+        'Essai','Pénalty','Corner','Hors-jeu','Smash','Service','Dunk','Plongeon','Relais','Chronomètre',
+        'Podium','Médaille d’or','Arbitre','Carton rouge','Prolongations','Tir au but','Coup franc','Mêlée','Raquette','Ballon d’or',
+        'Stade','Piscine','Ring','Vestiaire','Supporter','Échauffement'
       ],
       culture: [
         'Tour Eiffel','Pyramide','Colisée','Grande Muraille','Statue de la Liberté','Machu Picchu','Taj Mahal','Louvre','Mont Blanc','Amazonie',
-        'Sahara','Océan Pacifique','Atlantique','Lune','Mars','Jupiter','Saturne','Soleil','Trou noir','Voie lactée',
-        'Dinosaures','T-Rex','Volcan','Tsunami','Aurore boréale','Arc-en-ciel','Éclipse','Gravité','Atome','ADN',
+        'Sahara','Océan Pacifique','Atlantique','Lune','Mars','Jupiter','Saturne','Soleil',
+        wordTag('Trou noir', ['famille', 'ados', 'adultes']),
+        'Voie lactée','Dinosaures','T-Rex','Volcan','Tsunami','Aurore boréale','Arc-en-ciel','Éclipse',
+        wordTag('Gravité', ['famille', 'ados', 'adultes']),
+        wordTag('Atome', ['famille', 'ados', 'adultes']),
+        wordTag('ADN', ['ados', 'adultes']),
         'Napoléon','Cléopâtre','Jules César','Léonard de Vinci','Mozart','Beethoven','Van Gogh','Picasso','Victor Hugo','Molière',
         'Einstein','Newton','Galilée','Marie Curie','Pasteur','Archimède','Christophe Colomb','Magellan','Louis XIV','Jeanne d’Arc',
-        'Mona Lisa','La Joconde','Guernica','La Nuit étoilée','Le Penseur','Révolution française','Moyen Âge','Renaissance','Antiquité','Préhistoire',
+        'Mona Lisa','Guernica','La Nuit étoilée','Le Penseur','Révolution française','Moyen Âge','Renaissance','Antiquité','Préhistoire',
         'Égypte','Grèce','Rome','Japon','Brésil','Australie','Canada','Inde','Islande','Mexique',
-        'Samba','Opéra','Jazz','Rock','Hip-hop','Guitare','Piano','Violon','Batterie','Trompette',
-        'Microscope','Télescope','Boussole','Imprimerie','Électricité','Internet','Aviation','Sous-marin','Fusée','Robot',
-        'Baleine','Aigle','Guépard','Caméléon','Pieuvre','Koala','Kangourou','Panda','Pingouin','Dauphin'
+        'Samba','Opéra','Jazz','Rock',
+        wordTag('Hip-hop', ['famille', 'ados', 'adultes']),
+        'Guitare','Piano','Violon','Batterie','Trompette','Microscope','Télescope','Boussole','Imprimerie','Électricité',
+        'Internet','Aviation','Sous-marin','Fusée','Robot','Baleine','Aigle','Guépard','Caméléon','Pieuvre',
+        'Koala','Kangourou','Panda','Pingouin','Dauphin'
       ],
       quotidien: [
         'Brosse à dents','Cafetière','Grille-pain','Aspirateur','Machine à laver','Télécommande','Parapluie','Lunettes de soleil','Clés','Portefeuille',
         'Sac à dos','Valise','Oreiller','Couette','Réveil','Miroir','Ciseaux','Agrafeuse','Scotch','Post-it',
-        'Vélo','Trottinette','Métro','Ascenseur','Escalator','Feu rouge','Rond-point','Parking','Valet',
+        'Vélo','Trottinette','Métro','Ascenseur','Escalator','Feu rouge','Rond-point','Parking',
         'Boulangerie','Supermarché','Pharmacie','Cinéma','Restaurant','Bibliothèque','Plage','Camping','Pique-nique','Barbecue',
         'Pizza','Raclette','Crêpe','Croissant','Baguette','Fromage','Chocolat','Glace','Café','Thé',
         'Smartphone','Chargeur','Écouteurs','Ordinateur','Clavier','Souris','Imprimante','Wi-Fi','Batterie','Caméra',
@@ -572,8 +618,12 @@
         wordTag('Margarita', ['adultes']),
         wordTag('Gin tonic', ['adultes']),
         wordTag('Cidre brut', ['famille', 'ados', 'adultes']),
-        'Tapas','Guacamole','Houmous','Tzatziki','Cacahuètes','Chips','Olives','Pistaches','Bretzel','Nachos',
-        'Sushi','Burger','Tacos','Paella','Couscous','Ramen','Pizza margherita','Lasagnes','Carbonara','Tiramisu',
+        'Tapas','Guacamole','Houmous',
+        wordTag('Tzatziki', ['famille', 'ados', 'adultes']),
+        'Cacahuètes','Chips','Olives','Pistaches','Bretzel','Nachos',
+        'Sushi','Burger','Tacos','Paella','Couscous',
+        wordTag('Ramen', ['famille', 'ados', 'adultes']),
+        'Pizza margherita','Lasagnes','Carbonara','Tiramisu',
         'Huîtres','Crevettes','Moules frites','Plateau de fruits de mer','Saumon fumé',
         wordTag('Caviar', ['famille', 'ados', 'adultes']),
         'Thon rouge','Aïoli','Bouillabaisse','Crêpe Suzette',
@@ -581,27 +631,74 @@
       ],
       animaux: [
         'Lion','Tigre','Éléphant','Girafe','Zèbre','Hippopotame','Rhinocéros','Guépard','Panthère noire','Gorille',
-        'Chimpanzé','Orang-outan','Koala','Kangourou','Panda roux','Loutre','Castor','Hérisson','Taupe','Blaireau',
+        'Chimpanzé','Orang-outan','Koala','Kangourou',
+        wordTag('Panda roux', ['enfants', 'famille', 'ados']),
+        'Loutre','Castor','Hérisson','Taupe','Blaireau',
         'Aigle royal','Faucon','Hibou','Chouette','Flamant rose','Pélican','Toucan','Paon','Manchot','Pingouin',
         'Requin blanc','Raie manta','Méduse','Hippocampe','Pieuvre','Crabe','Homard','Étoile de mer','Tortue marine','Dauphin',
-        'Caméléon','Iguane','Gecko','Crocodile','Alligator','Serpent à sonnette','Grenouille','Crapaud','Salamandre','Axolotl',
+        'Caméléon','Iguane',
+        wordTag('Gecko', ['famille', 'ados', 'adultes']),
+        'Crocodile','Alligator','Serpent à sonnette','Grenouille','Crapaud',
+        wordTag('Salamandre', ['famille', 'ados', 'adultes']),
+        wordTag('Axolotl', ['ados']),
         'Papillon','Coccinelle','Abeille','Bourdon','Libellule','Fourmi','Mante religieuse','Escargot','Araignée','Scorpion',
-        'Forêt tropicale','Savane','Désert','Banquise','Fjord','Canyon','Cascade','Geyser','Récif corallien','Prairie fleurie'
+        'Forêt tropicale','Savane','Désert','Banquise','Fjord','Canyon','Cascade',
+        wordTag('Geyser', ['famille', 'ados', 'adultes']),
+        'Récif corallien','Prairie fleurie'
       ],
       jeux: [
-        'Monopoly','Uno','Puissance 4','Bataille navale','Scrabble','Cluedo','Trivial Pursuit','Risk','Catan','Dixit',
-        'Loups-Garous','Time’s Up','Dobble','Jungle Speed','Taboo','Pictionary','Échecs','Dames','Dominos','Mikado',
-        'Game Boy','Nintendo 64','PlayStation','Xbox','Nintendo Switch','Super Nintendo','Dreamcast','Tamagotchi','GameCube','Wii',
-        'Lego','Playmobil','Barbie','Toupie Beyblade','Yo-yo','Rubik’s Cube','Slinky','Pâte à modeler','Kapla','Petits chevaux',
-        'Mario Kart','Smash Bros','Animal Crossing','Splatoon','Donkey Kong','Kirby','Rayman','Crash Bandicoot','Spyro','Tomb Raider',
+        'Monopoly','Uno','Puissance 4','Bataille navale','Scrabble','Cluedo','Trivial Pursuit',
+        wordTag('Risk', ['famille', 'ados', 'adultes']),
+        wordTag('Catan', ['ados', 'adultes']),
+        wordTag('Dixit', ['famille', 'ados', 'adultes']),
+        wordTag('Loups-Garous', ['famille', 'ados', 'adultes']),
+        wordTag('Time’s Up', ['famille', 'ados', 'adultes']),
+        'Dobble',
+        wordTag('Jungle Speed', ['famille', 'ados', 'adultes']),
+        wordTag('Taboo', ['famille', 'ados', 'adultes']),
+        'Pictionary','Échecs','Dames','Dominos','Mikado',
+        wordTag('Game Boy', ['famille', 'ados', 'adultes']),
+        wordTag('Nintendo 64', ['ados', 'adultes']),
+        wordTag('PlayStation', ['famille', 'ados', 'adultes']),
+        wordTag('Xbox', ['ados', 'adultes']),
+        wordTag('Nintendo Switch', ['enfants', 'famille', 'ados']),
+        wordTag('Super Nintendo', ['ados', 'adultes']),
+        wordTag('Dreamcast', ['adultes']),
+        wordTag('Tamagotchi', ['famille', 'ados', 'adultes']),
+        wordTag('GameCube', ['ados', 'adultes']),
+        wordTag('Wii', ['enfants', 'famille', 'ados']),
+        'Lego','Playmobil','Barbie',
+        wordTag('Toupie Beyblade', ['enfants', 'ados']),
+        'Yo-yo','Rubik’s Cube','Slinky','Pâte à modeler','Kapla','Petits chevaux',
+        wordTag('Mario Kart', ['enfants', 'famille', 'ados']),
+        wordTag('Smash Bros', ['ados']),
+        wordTag('Animal Crossing', ['enfants', 'ados']),
+        wordTag('Splatoon', ['enfants', 'ados']),
+        wordTag('Donkey Kong', ['famille', 'ados', 'adultes']),
+        wordTag('Kirby', ['enfants', 'ados']),
+        wordTag('Rayman', ['famille', 'ados', 'adultes']),
+        wordTag('Crash Bandicoot', ['famille', 'ados', 'adultes']),
+        wordTag('Spyro', ['ados']),
+        wordTag('Tomb Raider', ['ados', 'adultes']),
         'Billard','Baby-foot','Fléchettes','Flipper','Air hockey','Bowling','Marelle','Colin-maillard','Cache-cache','1-2-3 soleil'
       ],
       voyages: [
-        'New York','Tokyo','Londres','Rome','Barcelone','Lisbonne','Amsterdam','Berlin','Venise','Reykjavik',
-        'Marrakech','Le Caire','Rio de Janeiro','Buenos Aires','Sydney','Montréal','Bangkok','Séoul','Dubrovnik','Athènes',
-        'Statue du Christ Rédempteur','Big Ben','Acropole','Sagrada Família','Stonehenge','Tour de Pise','Angkor Wat','Chichen Itza','Mont Fuji','Grand Canyon',
-        'Avion','Train à grande vitesse','Croisière','Ferry','Camping-car','Van aménagé','Tuk-tuk','Téléphérique','Montgolfière','Road trip',
-        'Passeport','Valise cabine','Jet lag','Auberge de jeunesse','Bivouac','Carte routière','Douane','Souvenir','Plage paradisiaque','Île déserte'
+        'New York','Tokyo','Londres','Rome','Barcelone','Lisbonne','Amsterdam','Berlin','Venise',
+        wordTag('Reykjavik', ['famille', 'ados', 'adultes']),
+        'Marrakech','Le Caire','Rio de Janeiro','Buenos Aires','Sydney','Montréal','Bangkok',
+        wordTag('Séoul', ['ados', 'adultes']),
+        wordTag('Dubrovnik', ['ados', 'adultes']),
+        'Athènes','Statue du Christ Rédempteur','Big Ben','Acropole',
+        wordTag('Sagrada Família', ['famille', 'ados', 'adultes']),
+        'Stonehenge','Tour de Pise',
+        wordTag('Angkor Wat', ['ados', 'adultes']),
+        wordTag('Chichen Itza', ['ados', 'adultes']),
+        'Mont Fuji','Grand Canyon','Avion','Train à grande vitesse','Croisière','Ferry','Camping-car',
+        wordTag('Van aménagé', ['ados', 'adultes']),
+        wordTag('Tuk-tuk', ['famille', 'ados', 'adultes']),
+        'Téléphérique','Montgolfière','Road trip','Passeport','Valise cabine',
+        wordTag('Jet lag', ['ados', 'adultes']),
+        'Auberge de jeunesse','Bivouac','Carte routière','Douane','Souvenir','Plage paradisiaque','Île déserte'
       ]
     };
 
@@ -691,30 +788,51 @@
       return a;
     }
 
-    function normalizeWordEntry(entry) {
+    function getEntryTags(entry) {
       if (typeof entry === 'string') {
-        return { text: entry, tags: ALL_CONTEXTS };
+        return ['famille', 'ados', 'adultes'];
       }
-      return {
-        text: entry.text,
-        tags: Array.isArray(entry.tags) && entry.tags.length > 0 ? entry.tags : ALL_CONTEXTS
-      };
+      return Array.isArray(entry.tags) && entry.tags.length > 0
+        ? entry.tags
+        : ['famille', 'ados', 'adultes'];
+    }
+
+    function isNicheOnly(tags, allowedContext) {
+      return tags.every(tag => tag !== allowedContext) && !tags.includes('famille');
     }
 
     function pickWordsForTheme(themeKey, count, context) {
-      const entries = (WORD_BANK[themeKey] || []).map(normalizeWordEntry);
-      const matching = shuffle(entries.filter(item => item.tags.includes(context)));
+      const normalized = (WORD_BANK[themeKey] || []).map(entry => ({
+        text: typeof entry === 'string' ? entry : entry.text,
+        tags: getEntryTags(entry)
+      }));
 
+      if (context === 'famille') {
+        // Garde-fou intergénérationnel strict : uniquement des mots compatibles "famille"
+        const strictFamily = shuffle(normalized.filter(item => item.tags.includes('famille')));
+        if (strictFamily.length >= count) {
+          return strictFamily.slice(0, count);
+        }
+
+        const used = new Set(strictFamily.map(item => item.text));
+        const safeFallback = shuffle(
+          normalized.filter(item => !used.has(item.text) && !item.tags.includes('adultes') && item.tags.includes('enfants'))
+        );
+        return [...strictFamily, ...safeFallback].slice(0, count);
+      }
+
+      const matching = shuffle(normalized.filter(item => item.tags.includes(context)));
       if (matching.length >= count) {
         return matching.slice(0, count);
       }
 
       const used = new Set(matching.map(item => item.text));
-      const remaining = entries.filter(item => !used.has(item.text));
+      const remaining = normalized.filter(item => !used.has(item.text));
+
       const fallbackOrder = context === 'enfants'
         ? [
-            ...shuffle(remaining.filter(item => !item.tags.includes('adultes') || item.tags.length > 1)),
-            ...shuffle(remaining.filter(item => item.tags.includes('adultes') && item.tags.length === 1))
+            ...shuffle(remaining.filter(item => item.tags.includes('famille') && !item.tags.includes('adultes'))),
+            ...shuffle(remaining.filter(item => !item.tags.includes('adultes') && !isNicheOnly(item.tags, 'enfants')))
           ]
         : shuffle(remaining);
 
